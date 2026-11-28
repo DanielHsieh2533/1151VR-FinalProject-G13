@@ -1,13 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.XR;
 
 /// <summary>
 /// 第一人稱玩家控制器（劉承勳）
-/// 電腦：WASD / 方向鍵 移動、滑鼠 看、空白鍵 跳、Shift 跑。
-/// 手把（老師發的 PS4 手把）：左搖桿移動、右搖桿轉向、✕ 跳、按下左搖桿(L3) 跑。
-/// Cardboard（手機 VR）：頭轉動控制視角（由 XR 的 Tracked Pose Driver 負責），
-///   手把只負責移動和左右轉身，往「眼睛看的方向」走。
+/// WASD / 方向鍵 移動、滑鼠 看、空白鍵 跳；也支援手把（左搖桿移動、右搖桿看、A 跳）。
 /// 專案的 Active Input Handling 是「Input System Package」，所以這裡用新版 Input System，
 /// 不能用舊的 Input.GetAxis。
 ///
@@ -39,12 +35,6 @@ public class PlayerController : MonoBehaviour
     public float minPitch = -80f;
     public float maxPitch = 80f;
 
-    [Header("VR（Cardboard）")]
-    [Tooltip("偵測到 XR 裝置（例如 Cardboard）時，自動切換成頭部追蹤模式")]
-    public bool autoDetectXR = true;
-    [Tooltip("強制使用頭部追蹤模式（測試用）")]
-    public bool forceHeadTracking = false;
-
     [Header("其他")]
     [Tooltip("開始時鎖定並隱藏滑鼠游標（Esc 解除，點畫面重新鎖定）")]
     public bool lockCursor = true;
@@ -54,12 +44,6 @@ public class PlayerController : MonoBehaviour
 
     /// <summary>是否踩在地上。跳在空中時為 false。</summary>
     public bool IsGrounded => controller != null && controller.isGrounded;
-
-    /// <summary>
-    /// 頭部追蹤模式：上下看交給頭盔／手機陀螺儀，腳本不改相機的上下角度，
-    /// 移動方向跟著眼睛看的方向。
-    /// </summary>
-    public bool IsHeadTracked => forceHeadTracking || (autoDetectXR && XRSettings.isDeviceActive);
 
     CharacterController controller;
     float verticalVelocity;
@@ -131,8 +115,6 @@ public class PlayerController : MonoBehaviour
             .With("Left", "<Keyboard>/leftArrow")
             .With("Right", "<Keyboard>/rightArrow");
         moveAction.AddBinding("<Gamepad>/leftStick");
-        // 副廠手把如果沒被認成 Gamepad，至少用通用搖桿還能走
-        moveAction.AddBinding("<Joystick>/stick");
 
         lookMouseAction = new InputAction("LookMouse", InputActionType.Value, "<Mouse>/delta");
         lookStickAction = new InputAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick");
@@ -140,7 +122,6 @@ public class PlayerController : MonoBehaviour
         jumpAction = new InputAction("Jump", InputActionType.Button);
         jumpAction.AddBinding("<Keyboard>/space");
         jumpAction.AddBinding("<Gamepad>/buttonSouth");
-        jumpAction.AddBinding("<Joystick>/trigger");
 
         sprintAction = new InputAction("Sprint", InputActionType.Button);
         sprintAction.AddBinding("<Keyboard>/leftShift");
@@ -171,12 +152,7 @@ public class PlayerController : MonoBehaviour
         // 搖桿是「每秒轉多少度」，所以要乘 deltaTime；滑鼠 delta 本身就是這一幀的量，不用乘
         look += lookStickAction.ReadValue<Vector2>() * stickSensitivity * Time.deltaTime;
 
-        // 左右：轉整個玩家身體
         transform.Rotate(0f, look.x, 0f);
-
-        // 上下：頭部追蹤模式由 XR 控制相機，這裡不能再改，不然會跟陀螺儀打架
-        if (IsHeadTracked) return;
-
         pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
         cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
@@ -187,16 +163,7 @@ public class PlayerController : MonoBehaviour
         if (input.sqrMagnitude > 1f) input.Normalize();
 
         float speed = InputEnabled && sprintAction.IsPressed() ? sprintSpeed : moveSpeed;
-        // 一般模式往身體前方走；頭部追蹤模式往眼睛看的方向走（只取水平方向）
-        Vector3 forward = transform.forward;
-        if (IsHeadTracked && cameraRoot != null)
-        {
-            Vector3 look = Vector3.ProjectOnPlane(cameraRoot.forward, Vector3.up);
-            if (look.sqrMagnitude > 0.001f) forward = look.normalized;
-        }
-        Vector3 right = Vector3.Cross(Vector3.up, forward);
-
-        Vector3 move = (right * input.x + forward * input.y) * speed;
+        Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
 
         if (controller.isGrounded)
         {
@@ -225,7 +192,7 @@ public class PlayerController : MonoBehaviour
 
         verticalVelocity = 0f;
         pitch = 0f;
-        if (cameraRoot != null && !IsHeadTracked) cameraRoot.localRotation = Quaternion.identity;
+        if (cameraRoot != null) cameraRoot.localRotation = Quaternion.identity;
     }
 
     static void SetCursorLocked(bool locked)
