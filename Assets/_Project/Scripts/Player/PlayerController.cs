@@ -3,7 +3,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 第一人稱玩家控制器（劉承勳）
-/// WASD / 方向鍵 移動、滑鼠 看、空白鍵 跳；也支援手把（左搖桿移動、右搖桿看、A 跳）。
+/// 目前只支援鍵盤滑鼠：WASD / 方向鍵 移動、滑鼠 看、空白鍵 跳、Shift 跑。
+/// （之後接老師發的 PS4 手把時，在 CreateInputActions() 加上 &lt;Gamepad&gt; 綁定即可）
 /// 專案的 Active Input Handling 是「Input System Package」，所以這裡用新版 Input System，
 /// 不能用舊的 Input.GetAxis。
 ///
@@ -30,8 +31,6 @@ public class PlayerController : MonoBehaviour
     public Transform cameraRoot;
     [Tooltip("滑鼠靈敏度")]
     public float mouseSensitivity = 0.1f;
-    [Tooltip("手把右搖桿靈敏度（度/秒）")]
-    public float stickSensitivity = 150f;
     public float minPitch = -80f;
     public float maxPitch = 80f;
 
@@ -51,7 +50,6 @@ public class PlayerController : MonoBehaviour
 
     InputAction moveAction;
     InputAction lookMouseAction;
-    InputAction lookStickAction;
     InputAction jumpAction;
     InputAction sprintAction;
 
@@ -65,7 +63,6 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.Enable();
         lookMouseAction.Enable();
-        lookStickAction.Enable();
         jumpAction.Enable();
         sprintAction.Enable();
     }
@@ -74,7 +71,6 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.Disable();
         lookMouseAction.Disable();
-        lookStickAction.Disable();
         jumpAction.Disable();
         sprintAction.Disable();
     }
@@ -83,7 +79,6 @@ public class PlayerController : MonoBehaviour
     {
         moveAction?.Dispose();
         lookMouseAction?.Dispose();
-        lookStickAction?.Dispose();
         jumpAction?.Dispose();
         sprintAction?.Dispose();
     }
@@ -114,18 +109,14 @@ public class PlayerController : MonoBehaviour
             .With("Down", "<Keyboard>/downArrow")
             .With("Left", "<Keyboard>/leftArrow")
             .With("Right", "<Keyboard>/rightArrow");
-        moveAction.AddBinding("<Gamepad>/leftStick");
 
         lookMouseAction = new InputAction("LookMouse", InputActionType.Value, "<Mouse>/delta");
-        lookStickAction = new InputAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick");
 
         jumpAction = new InputAction("Jump", InputActionType.Button);
         jumpAction.AddBinding("<Keyboard>/space");
-        jumpAction.AddBinding("<Gamepad>/buttonSouth");
 
         sprintAction = new InputAction("Sprint", InputActionType.Button);
         sprintAction.AddBinding("<Keyboard>/leftShift");
-        sprintAction.AddBinding("<Gamepad>/leftStickPress");
     }
 
     void HandleCursor()
@@ -148,9 +139,6 @@ public class PlayerController : MonoBehaviour
         // 游標沒鎖定時（按了 Esc）不讓滑鼠轉視角，方便點 Unity 編輯器
         if (Cursor.lockState == CursorLockMode.Locked || !lockCursor)
             look += lookMouseAction.ReadValue<Vector2>() * mouseSensitivity;
-
-        // 搖桿是「每秒轉多少度」，所以要乘 deltaTime；滑鼠 delta 本身就是這一幀的量，不用乘
-        look += lookStickAction.ReadValue<Vector2>() * stickSensitivity * Time.deltaTime;
 
         transform.Rotate(0f, look.x, 0f);
         pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);

@@ -14,7 +14,7 @@
 
 | 腳本 | 掛在哪 | 做什麼 |
 |---|---|---|
-| `PlayerController` | Player 根物件 | 第一人稱移動、視角、跳躍（新版 Input System，支援鍵盤滑鼠＋手把） |
+| `PlayerController` | Player 根物件 | 第一人稱移動、視角、跳躍（新版 Input System，目前只支援鍵盤滑鼠） |
 | `PlayerInventory` | Player 根物件 | 記錄有沒有鑰匙卡 |
 | `PlayerHealth` | Player 根物件 | 3 顆心、受傷後 1 秒保護、死亡回起點 |
 | `KeyCard` | 鑰匙卡（Trigger） | 走過去自動撿起，死掉重來會放回原位 |
@@ -47,6 +47,6 @@ Player 的 Tag 是 `Player`；CharacterController、PlayerHealth 都在同一個
 
 ## 之後要做 VR 時
 
-目前控制器是鍵盤滑鼠／手把。專案還沒裝 XR Interaction Toolkit；裝好後 Player 要換成 XR Origin，
+目前控制器只有鍵盤滑鼠，老師發的 PS4 手把和 Cardboard 之後再接。專案還沒裝 XR Interaction Toolkit；裝好後 Player 要換成 XR Origin，
 `PlayerInventory`、`PlayerHealth`、`KeyCard`、`DoorTrigger` 都不用改，只要新的玩家物件 Tag 是 `Player`、
 掛上 `PlayerInventory` 和 `PlayerHealth`，並且有 CharacterController（或 Rigidbody，否則 Trigger 不會觸發）即可。
