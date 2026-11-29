@@ -356,7 +356,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0096d0eea1754764b5b9aa034e7ad3b5, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ZhiyuSandboxFlow
+  m_EditorClassIdentifier: Assembly-CSharp::MichaelChangSandboxFlow
   presenter: {fileID: 1498171763}
   player: {fileID: 1075324934}
   door: {fileID: 2116810079}
@@ -1384,7 +1384,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 184035577}
-        m_TargetAssemblyTypeName: ZhiyuSandboxFlow, Assembly-CSharp
+        m_TargetAssemblyTypeName: MichaelChangSandboxFlow, Assembly-CSharp
         m_MethodName: NextLevel
         m_Mode: 0
         m_Arguments:
