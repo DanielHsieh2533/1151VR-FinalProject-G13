@@ -38,7 +38,7 @@ Lv3：落石 2.5 秒；B 區開；地板 8；閃爍 2 秒；教學關閉。
 設計補充：
 ECHO 逐字提示、每則 7 秒、螢幕位置、青色字色、音效音高與播放音量是本次補充設計。
 紅圈、地板教學只提供文字與區域元件，個人測試場景沒有實作或驗證障礙機制。
-Sandbox_ZhiYu 的 NextLevel 只切換預覽資料 / Lv2 顯示；不冒充正式 GameManager 場景重載測試。
+Sandbox_MichaelChang 的 NextLevel 只切換預覽資料 / Lv2 顯示；不冒充正式 GameManager 場景重載測試。
 
 音效是原創程序合成 PCM WAV；授權與播放建議在 Audio/SFX/AudioSourceLicense.txt。
 中文來源字型為 Noto Sans CJK TC，隨附 SIL OFL 授權；未複製 Windows 字型至專案。

@@ -5,19 +5,19 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 [InitializeOnLoad]
-public static class ZhiyuDeliveryValidation
+public static class MichaelChangDeliveryValidation
 {
-    const string Key = "ZhiyuValidationRunning";
+    const string Key = "MichaelChangValidationRunning";
     static int phase;
     static double next;
-    static ZhiyuDeliveryValidation() { EditorApplication.update += Tick; }
+    static MichaelChangDeliveryValidation() { EditorApplication.update += Tick; }
 
     [MenuItem("G13/張智瑜/驗證交付（會開啟個人場景並進入 Play）")]
     public static void Run()
     {
         phase = 0;
         next = 0;
-        var root = ZhiyuDeliveryBuilder.Root;
+        var root = MichaelChangDeliveryBuilder.Root;
         float[] intervals = { 6, 4, 2.5f }; int[] floors = { 2, 5, 8 }; float[] blinks = { 0, 3, 2 };
         for (int i = 0; i < 3; i++)
         {
@@ -31,7 +31,7 @@ public static class ZhiyuDeliveryValidation
         foreach (var field in typeof(EchoHintCatalog).GetFields()) if (field.FieldType == typeof(string))
             foreach (char ch in (string)field.GetValue(p.hints))
                 Check(p.hintText.font.HasCharacter(ch), "Chinese font glyph " + ch);
-        EditorSceneManager.OpenScene(ZhiyuDeliveryBuilder.ScenePath);
+        EditorSceneManager.OpenScene(MichaelChangDeliveryBuilder.ScenePath);
         SessionState.SetBool(Key, true);
         EditorApplication.EnterPlaymode();
     }
@@ -41,7 +41,7 @@ public static class ZhiyuDeliveryValidation
         if (!SessionState.GetBool(Key, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling || EditorApplication.timeSinceStartup < next) return;
         try
         {
-            var flow = UnityEngine.Object.FindAnyObjectByType<ZhiyuSandboxFlow>();
+            var flow = UnityEngine.Object.FindAnyObjectByType<MichaelChangSandboxFlow>();
             if (flow == null) return;
             var p = flow.presenter;
             switch (phase)
@@ -53,7 +53,7 @@ public static class ZhiyuDeliveryValidation
                     break;
                 case 1:
                     Check(p.CurrentMessage.Contains("需要鑰匙卡") && !flow.door.IsOpen, "Locked door feedback");
-                    string screenshot = Environment.GetEnvironmentVariable("ZHIYU_SCREENSHOT");
+                    string screenshot = Environment.GetEnvironmentVariable("MichaelChang_SCREENSHOT");
                     if (!string.IsNullOrEmpty(screenshot)) ScreenCapture.CaptureScreenshot(screenshot);
                     flow.player.Teleport(new Vector3(1, .05f, 12), Quaternion.identity);
                     break;
@@ -72,7 +72,7 @@ public static class ZhiyuDeliveryValidation
                     Check(p.CurrentMessage == "sentinel", "Lv3 suppresses tutorial");
                     p.OnLockedAttempt("需要鑰匙卡"); Check(p.CurrentMessage.Contains("需要鑰匙卡"), "Lv3 locked feedback");
                     SessionState.SetBool(Key, false);
-                    Debug.Log("ZHIYU_VALIDATION_OK: configs, CJK glyphs, arrival, locked, pickup, audio, opening, sandbox Lv2, Lv3 policy");
+                    Debug.Log("MichaelChang_VALIDATION_OK: configs, CJK glyphs, arrival, locked, pickup, audio, opening, sandbox Lv2, Lv3 policy");
                     if (Application.isBatchMode) EditorApplication.Exit(0);
                     else EditorApplication.ExitPlaymode();
                     return;
@@ -89,7 +89,7 @@ public static class ZhiyuDeliveryValidation
     }
     static void Check(bool success, string label)
     {
-        if (!success) throw new Exception("ZHIYU_VALIDATION_FAILED: " + label);
-        Debug.Log("ZHIYU_PASS: " + label);
+        if (!success) throw new Exception("MichaelChang_VALIDATION_FAILED: " + label);
+        Debug.Log("MichaelChang_PASS: " + label);
     }
 }

@@ -7,11 +7,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public static class ZhiyuDeliveryBuilder
+public static class MichaelChangDeliveryBuilder
 {
     public const string Root = "Assets/_Project/Data/LevelConfigs/";
     public const string Sandbox = "Assets/_Project/Scenes/_SandBox/414262284/";
-    public const string ScenePath = Sandbox + "Sandbox_ZhiYu.unity";
+    public const string ScenePath = Sandbox + "Sandbox_MichaelChang.unity";
 
     [MenuItem("G13/張智瑜/建立交付資產與個人測試場景")]
     public static void Build()
@@ -70,7 +70,7 @@ public static class ZhiyuDeliveryBuilder
         }
         if (!File.Exists(ScenePath)) BuildSandbox(prefab, lv1);
         AssetDatabase.SaveAssets();
-        Debug.Log("ZHIYU_BUILD_OK");
+        Debug.Log("MichaelChang_BUILD_OK");
     }
 
     static LevelConfig Config(int number, float interval, bool zoneB, int floors, float blink, bool hints, string title)
@@ -133,7 +133,7 @@ public static class ZhiyuDeliveryBuilder
         door.onLevelComplete = new UnityEngine.Events.UnityEvent();
         door.onLockedAttempt = new UnityEngine.Events.UnityEvent<string>();
         // 個人場景不呼叫正式 GameManager；測試專用控制器模擬套用 Lv2。
-        var flow = new GameObject("SandboxFlow").AddComponent<ZhiyuSandboxFlow>();
+        var flow = new GameObject("SandboxFlow").AddComponent<MichaelChangSandboxFlow>();
         flow.door = door; flow.player = player.GetComponent<PlayerController>(); flow.card = key.GetComponent<KeyCard>();
         flow.configs = new[] { config, AssetDatabase.LoadAssetAtPath<LevelConfig>(Root + "Lv2_Config.asset"), AssetDatabase.LoadAssetAtPath<LevelConfig>(Root + "Lv3_Config.asset") };
         var support = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
