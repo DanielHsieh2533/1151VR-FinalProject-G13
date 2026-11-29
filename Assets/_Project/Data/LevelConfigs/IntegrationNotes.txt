@@ -1,0 +1,44 @@
+張智瑜 / Michael Chang / 414262284 / 斷電太空站 Escape
+
+本次只新增 Audio/、Data/LevelConfigs/ 與 Scenes/_SandBox/414262284/。
+Core、Player、UI、01_Game、00_MainMenu、Packages 與 ProjectSettings 均未修改。
+
+Unity 6000.6.0f1：
+G13 > 張智瑜 > 建立交付資產與個人測試場景
+G13 > 張智瑜 > 驗證交付
+建立工具保留已存在的資料、Prefab 與場景，避免覆蓋人工調整。
+若要重新產生，請先自行備份並移除自己目錄內對應的產物。
+
+正式場景整合（由場景 / Core 負責人操作）：
+1. GameManager 的 levelConfigs 依序指派 Data/LevelConfigs/Lv1_Config、Lv2_Config；
+   Lv3_Config 是原提案延伸的預備資料，本週只驗收到 Lv2 時不要加入第三關。
+2. 把 Data/LevelConfigs/EchoSupport.prefab 拖到 01_Game，一個場景只放一份。
+3. autoBindSceneEvents 預設開啟：Start 訂閱現有 PlayerInventory、KeyCard、DoorTrigger；
+   不用再在 Inspector 重接同一事件，避免提示 / 音效重複。
+   動態生成的玩家 / 卡片 / 門須在此元件 Start 前存在；否則改用手動接線。
+4. 手動模式先關閉 autoBindSceneEvents，再接：
+   PlayerInventory.onKeyCardPicked -> EchoPresenter.OnKeyCardPicked
+   KeyCard.onPickedUp -> EchoPresenter.PlayPickupSound（該卡沒有自己 pickupSound 時才接）
+   DoorTrigger.onLockedAttempt(string) -> EchoPresenter.OnLockedAttempt(string)
+   DoorTrigger.onDoorOpened -> EchoPresenter.OnDoorOpened
+5. Lv1 紅圈區前、漏電區前、艙門前可各擺一個 BoxCollider IsTrigger + EchoHintZone，
+   分別選 Rock、Floor、BeforeDoor，並指派同場景 EchoPresenter。
+6. EchoSupport 不負責開門動畫、傷害、關卡切換，也不偷偷建立 GameManager。
+   GameManager / LevelManager / 障礙數值套用仍由各負責人完成。
+7. 缺卡回饋屬於必要操作提示，Lv3 仍顯示；Lv3 關閉的是教學與路線提示。
+8. EchoSupport 使用螢幕 Canvas，符合本週鍵鼠測試；VR world-space HUD 需與 UI / XR 負責人另行整合。
+
+資料數值：
+Lv1：落石 6 秒；B 區關；地板 2；閃爍 0；ECHO 開。
+Lv2：落石 4 秒；B 區開；地板 5；閃爍 3 秒；只提示新障礙與互動狀態。
+Lv3：落石 2.5 秒；B 區開；地板 8；閃爍 2 秒；教學關閉。
+原 LevelConfig 沒有 HP、鑰匙卡數、落石速度 / 重力欄位；未擅自新增介面或捏造額外數值。
+3 顆心、每關一張卡、受傷保護 1 秒、紅圈預警 1 秒是提案規則，由原負責模組處理。
+
+設計補充：
+ECHO 逐字提示、每則 7 秒、螢幕位置、青色字色、音效音高與播放音量是本次補充設計。
+紅圈、地板教學只提供文字與區域元件，個人測試場景沒有實作或驗證障礙機制。
+Sandbox_ZhiYu 的 NextLevel 只切換預覽資料 / Lv2 顯示；不冒充正式 GameManager 場景重載測試。
+
+音效是原創程序合成 PCM WAV；授權與播放建議在 Audio/SFX/AudioSourceLicense.txt。
+中文來源字型為 Noto Sans CJK TC，隨附 SIL OFL 授權；未複製 Windows 字型至專案。

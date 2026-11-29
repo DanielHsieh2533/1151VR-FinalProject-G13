@@ -1,0 +1,140 @@
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+
+// 拖入場景的獨立交付元件；只訂閱既有事件，不改 Player / Core / UI。
+public class EchoPresenter : MonoBehaviour
+{
+    public EchoHintCatalog hints;
+    public TMP_Text hintText;
+    public TMP_Text levelText;
+    public AudioSource soundSource;
+    public AudioClip pickupSound;
+    public AudioClip doorSound;
+    public LevelConfig previewConfig;
+    public bool autoBindSceneEvents = true;
+    public float messageSeconds = 7f;
+
+    PlayerInventory[] inventories;
+    DoorTrigger[] doors;
+    readonly Dictionary<KeyCard, UnityAction> cardListeners = new Dictionary<KeyCard, UnityAction>();
+    Coroutine intro;
+    float clearAt;
+    bool hasMessage;
+    public LevelConfig ActiveConfig => GameManager.Instance != null
+        ? GameManager.Instance.CurrentLevelConfig : previewConfig;
+    public string CurrentMessage => hintText != null ? hintText.text : "";
+
+    void Start()
+    {
+        var config = ActiveConfig;
+        if (levelText != null) levelText.text = config != null ? config.levelDisplayName : "ECHO";
+        if (autoBindSceneEvents)
+        {
+            inventories = FindObjectsByType<PlayerInventory>();
+            doors = FindObjectsByType<DoorTrigger>();
+            foreach (var item in inventories) item.onKeyCardPicked.AddListener(OnKeyCardPicked);
+            foreach (var card in FindObjectsByType<KeyCard>())
+            {
+                var captured = card;
+                UnityAction listener = () => { if (captured.pickupSound == null) PlayPickupSound(); };
+                card.onPickedUp.AddListener(listener);
+                cardListeners.Add(card, listener);
+            }
+            foreach (var door in doors)
+            {
+                door.onLockedAttempt.AddListener(OnLockedAttempt);
+                door.onDoorOpened.AddListener(OnDoorOpened);
+            }
+        }
+        if (hints != null && config != null && config.showEchoHints)
+        {
+            if (config.levelNumber == 1) intro = StartCoroutine(Introduction());
+            else if (config.levelNumber == 2) Show(hints.levelTwo);
+        }
+    }
+
+    IEnumerator Introduction()
+    {
+        Show(hints.arrival);
+        yield return new WaitForSecondsRealtime(messageSeconds);
+        Show(hints.movement);
+        yield return new WaitForSecondsRealtime(messageSeconds);
+        Show(hints.beforeDoor);
+        intro = null;
+    }
+
+    void Update()
+    {
+        if (hasMessage && Time.unscaledTime >= clearAt)
+        {
+            hintText.text = "";
+            hasMessage = false;
+        }
+    }
+
+    void InterruptIntro()
+    {
+        if (intro == null) return;
+        StopCoroutine(intro);
+        intro = null;
+    }
+
+    public void Show(string message)
+    {
+        if (hintText == null) return;
+        hintText.text = message;
+        clearAt = Time.unscaledTime + messageSeconds;
+        hasMessage = true;
+    }
+
+    bool TutorialEnabled => ActiveConfig != null && ActiveConfig.showEchoHints && ActiveConfig.levelNumber == 1;
+    public void ShowRockHint() { if (TutorialEnabled && hints != null) { InterruptIntro(); Show(hints.rock); } }
+    public void ShowFloorHint() { if (TutorialEnabled && hints != null) { InterruptIntro(); Show(hints.floor); } }
+    public void ShowBeforeDoorHint()
+    {
+        if (!TutorialEnabled || hints == null) return;
+        InterruptIntro();
+        bool hasCard = false;
+        if (inventories != null) foreach (var item in inventories)
+            if (item != null && item.HasKeyCard) hasCard = true;
+        Show(hasCard ? hints.pickedUp : hints.beforeDoor);
+    }
+
+    // 缺卡是互動必要回饋，即使 Lv3 關閉教學仍顯示。
+    public void OnLockedAttempt(string message)
+    {
+        InterruptIntro();
+        Show(hints != null ? hints.needKeyCard : message);
+    }
+
+    public void OnKeyCardPicked()
+    {
+        InterruptIntro();
+        if (hints != null && ActiveConfig != null && ActiveConfig.showEchoHints) Show(hints.pickedUp);
+    }
+
+    // 手動接線時可接 KeyCard.onPickedUp；自動模式會檢查該卡有沒有自己的音效。
+    public void PlayPickupSound() { if (soundSource != null && pickupSound != null) soundSource.PlayOneShot(pickupSound, 0.65f); }
+
+    public void OnDoorOpened()
+    {
+        InterruptIntro();
+        if (hints != null && ActiveConfig != null && ActiveConfig.showEchoHints) Show(hints.doorOpened);
+        if (soundSource != null && doorSound != null) soundSource.PlayOneShot(doorSound, 0.65f);
+    }
+
+    void OnDestroy()
+    {
+        foreach (var entry in cardListeners) if (entry.Key != null) entry.Key.onPickedUp.RemoveListener(entry.Value);
+        if (inventories != null) foreach (var item in inventories)
+            if (item != null) item.onKeyCardPicked.RemoveListener(OnKeyCardPicked);
+        if (doors != null) foreach (var door in doors) if (door != null)
+        {
+            door.onLockedAttempt.RemoveListener(OnLockedAttempt);
+            door.onDoorOpened.RemoveListener(OnDoorOpened);
+        }
+    }
+}
