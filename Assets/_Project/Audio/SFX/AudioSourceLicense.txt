@@ -1,0 +1,5 @@
+Original procedural sound effects created for G13, Michael Chang (414262284).
+KeyCardPickup.wav: three rising synthesized tones. DoorOpen.wav: synthesized motor and deterministic noise.
+No samples or third-party recordings used. These two recordings are dedicated to the public domain under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+Playback: 44.1 kHz, mono PCM16; suggested volume 0.65; door is a one-shot, not a loop.
