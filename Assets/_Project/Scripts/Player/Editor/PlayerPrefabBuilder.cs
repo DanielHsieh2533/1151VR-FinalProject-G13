@@ -7,19 +7,21 @@ using UnityEngine.SceneManagement;
 /// 劉承勳的 Prefab 產生工具（只在 Unity 編輯器裡跑，不會進 build）。
 /// 上方選單 G13 → 劉承勳：
 ///   1. 建立 Player / KeyCard / DoorTrigger Prefab
-///   2. 建立測試場景（_SandBox/Sandbox_ChengHsun）
+///   2. 建立測試場景（_SandBox/414262272/Sandbox_ChengHsun）
 /// 重跑會覆蓋舊的 Prefab，所以手動調整過 Prefab 後就不要再跑第 1 項。
 /// </summary>
 public static class PlayerPrefabBuilder
 {
     const string PlayerPrefabDir = "Assets/_Project/Prefabs/Player";
     const string ItemsPrefabDir = "Assets/_Project/Prefabs/Items";
-    const string SandboxDir = "Assets/_Project/Scenes/_SandBox";
+    const string MaterialsDir = "Assets/_Project/Art/Materials";
+    // 照組上慣例：_SandBox 底下每人一個學號資料夾
+    const string SandboxDir = "Assets/_Project/Scenes/_SandBox/414262272";
 
     const string PlayerPrefabPath = PlayerPrefabDir + "/Player.prefab";
     const string KeyCardPrefabPath = ItemsPrefabDir + "/KeyCard.prefab";
     const string DoorTriggerPrefabPath = ItemsPrefabDir + "/DoorTrigger.prefab";
-    const string KeyCardMaterialPath = ItemsPrefabDir + "/KeyCard_Mat.mat";
+    const string KeyCardMaterialPath = MaterialsDir + "/KeyCard_Mat.mat";
     const string SandboxScenePath = SandboxDir + "/Sandbox_ChengHsun.unity";
 
     static readonly Color KeyCardColor = new Color(0.1f, 0.85f, 1f);
@@ -29,6 +31,7 @@ public static class PlayerPrefabBuilder
     {
         EnsureFolder(PlayerPrefabDir);
         EnsureFolder(ItemsPrefabDir);
+        EnsureFolder(MaterialsDir);
 
         BuildPlayerPrefab();
         BuildKeyCardPrefab();
@@ -39,7 +42,7 @@ public static class PlayerPrefabBuilder
         Debug.Log("[G13] 已建立 Player.prefab、KeyCard.prefab、DoorTrigger.prefab");
     }
 
-    [MenuItem("G13/劉承勳/2. 建立測試場景（_SandBox）")]
+    [MenuItem("G13/劉承勳/2. 建立測試場景（_SandBox/414262272）")]
     public static void BuildSandboxScene()
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) == null)
