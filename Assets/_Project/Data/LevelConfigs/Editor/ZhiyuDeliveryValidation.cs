@@ -1,0 +1,95 @@
+using System;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class ZhiyuDeliveryValidation
+{
+    const string Key = "ZhiyuValidationRunning";
+    static int phase;
+    static double next;
+    static ZhiyuDeliveryValidation() { EditorApplication.update += Tick; }
+
+    [MenuItem("G13/張智瑜/驗證交付（會開啟個人場景並進入 Play）")]
+    public static void Run()
+    {
+        phase = 0;
+        next = 0;
+        var root = ZhiyuDeliveryBuilder.Root;
+        float[] intervals = { 6, 4, 2.5f }; int[] floors = { 2, 5, 8 }; float[] blinks = { 0, 3, 2 };
+        for (int i = 0; i < 3; i++)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<LevelConfig>(root + "Lv" + (i+1) + "_Config.asset");
+            Check(c != null && c.levelNumber == i+1 && c.rockSpawnInterval == intervals[i] && c.activeElectricFloorCount == floors[i]
+                && c.electricFloorBlinkInterval == blinks[i] && c.enableRockZoneB == (i > 0) && c.showEchoHints == (i < 2), "Config " + (i+1));
+        }
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(root + "EchoSupport.prefab");
+        var p = prefab.GetComponent<EchoPresenter>();
+        Check(p.hints != null && p.hintText != null && p.levelText != null && p.pickupSound != null && p.doorSound != null, "Prefab references");
+        foreach (var field in typeof(EchoHintCatalog).GetFields()) if (field.FieldType == typeof(string))
+            foreach (char ch in (string)field.GetValue(p.hints))
+                Check(p.hintText.font.HasCharacter(ch), "Chinese font glyph " + ch);
+        EditorSceneManager.OpenScene(ZhiyuDeliveryBuilder.ScenePath);
+        SessionState.SetBool(Key, true);
+        EditorApplication.EnterPlaymode();
+    }
+
+    static void Tick()
+    {
+        if (!SessionState.GetBool(Key, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling || EditorApplication.timeSinceStartup < next) return;
+        try
+        {
+            var flow = UnityEngine.Object.FindAnyObjectByType<ZhiyuSandboxFlow>();
+            if (flow == null) return;
+            var p = flow.presenter;
+            switch (phase)
+            {
+                case 0:
+                    flow.player.lockCursor = false; flow.player.InputEnabled = false;
+                    Check(p.CurrentMessage.Contains("甦醒"), "Arrival shown in TMP");
+                    flow.player.Teleport(new Vector3(0, .05f, 18), Quaternion.identity);
+                    break;
+                case 1:
+                    Check(p.CurrentMessage.Contains("需要鑰匙卡") && !flow.door.IsOpen, "Locked door feedback");
+                    string screenshot = Environment.GetEnvironmentVariable("ZHIYU_SCREENSHOT");
+                    if (!string.IsNullOrEmpty(screenshot)) ScreenCapture.CaptureScreenshot(screenshot);
+                    flow.player.Teleport(new Vector3(1, .05f, 12), Quaternion.identity);
+                    break;
+                case 2:
+                    Check(flow.player.GetComponent<PlayerInventory>().HasKeyCard && !flow.card.gameObject.activeSelf, "Real key trigger collected card");
+                    Check(p.CurrentMessage.Contains("鑰匙卡已取得") && p.soundSource.isPlaying, "Pickup TMP and audio event");
+                    flow.player.Teleport(new Vector3(0, .05f, 18), Quaternion.identity);
+                    break;
+                case 3:
+                    Check(flow.door.IsOpen && p.CurrentMessage.Contains("艙門開啟中") && p.soundSource.isPlaying, "Door TMP and audio event");
+                    break;
+                case 4:
+                    Check(p.previewConfig.levelNumber == 2 && p.levelText.text.Contains("Lv2"), "Sandbox Lv2 display");
+                    // 驗證 Lv3 不顯示教學；必要的缺卡回饋仍保留。
+                    p.previewConfig = flow.configs[2]; p.Show("sentinel"); p.ShowRockHint();
+                    Check(p.CurrentMessage == "sentinel", "Lv3 suppresses tutorial");
+                    p.OnLockedAttempt("需要鑰匙卡"); Check(p.CurrentMessage.Contains("需要鑰匙卡"), "Lv3 locked feedback");
+                    SessionState.SetBool(Key, false);
+                    Debug.Log("ZHIYU_VALIDATION_OK: configs, CJK glyphs, arrival, locked, pickup, audio, opening, sandbox Lv2, Lv3 policy");
+                    if (Application.isBatchMode) EditorApplication.Exit(0);
+                    else EditorApplication.ExitPlaymode();
+                    return;
+            }
+            phase++;
+            next = EditorApplication.timeSinceStartup + (phase == 4 ? 1.7 : .25);
+        }
+        catch (Exception e)
+        {
+            SessionState.SetBool(Key, false); Debug.LogException(e);
+            EditorApplication.ExitPlaymode();
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
+    }
+    static void Check(bool success, string label)
+    {
+        if (!success) throw new Exception("ZHIYU_VALIDATION_FAILED: " + label);
+        Debug.Log("ZHIYU_PASS: " + label);
+    }
+}
