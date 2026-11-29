@@ -36,9 +36,11 @@ Player 的 Tag 是 `Player`；CharacterController、PlayerHealth 都在同一個
 - 漏電地板：「跳起來不算」用 `player.GetComponent<PlayerController>().IsGrounded`
 - 受傷 1 秒保護已經在 `TakeDamage` 裡處理，不用自己做
 
-**謝竣宇（GameManager）**
-- DoorTrigger 的 `On Level Complete` → 接 `GameManager` 的過關函式（進下一關）
-- 想由 GameManager 重新載入關卡處理死亡：把 PlayerHealth 的 `Auto Respawn` 關掉，`On Died` 接 GameManager
+**謝竣宇（GameManager）**：已經自動接好，不用設定
+- 帶卡開門、動畫播完後，DoorTrigger 會呼叫 `GameManager.Instance.CompleteLevel()`
+  （如果在 Inspector 的 `On Level Complete` 接了別的東西，就改用 Inspector 的設定）
+- 心扣完時，PlayerHealth 會呼叫 `GameManager.Instance.RestartCurrentLevel()`
+- 場景裡沒有 GameManager（例如測試場景）時，門只顯示「Level complete」，死掉則在原地回起點
 
 **張智瑜（ECHO、音效）**
 - DoorTrigger 的 `On Locked Attempt (string)` → 接 ECHO 提示框顯示文字（預設「需要鑰匙卡」）

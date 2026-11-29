@@ -4,7 +4,8 @@ using UnityEngine.Events;
 
 /// <summary>
 /// 艙門感應區（劉承勳）：放在艙門前面，玩家走進來時判斷有沒有鑰匙卡。
-///   有卡 → 播開門動畫（鄭基廷的 Animator）→ 等動畫播完 → 觸發 onLevelComplete（接謝竣宇的 GameManager）
+///   有卡 → 播開門動畫（鄭基廷的 Animator）→ 等動畫播完 → 過關
+///         （onLevelComplete 沒接東西時，自動呼叫 GameManager.Instance.CompleteLevel()）
 ///   沒卡 → 觸發 onLockedAttempt("需要鑰匙卡")（接張智瑜的 ECHO 提示框）
 ///
 /// 分工界線：這支只負責「判斷」。開門動畫、過關切換都用 Inspector 拖進來，
@@ -30,7 +31,7 @@ public class DoorTrigger : MonoBehaviour
     [Header("事件（在 Inspector 拖別人的腳本進來）")]
     [Tooltip("門打開的瞬間（可接開門音效、Door.Open()）")]
     public UnityEvent onDoorOpened;
-    [Tooltip("開門動畫播完、該進下一關了（接 GameManager）")]
+    [Tooltip("開門動畫播完、該進下一關了。留空 = 自動呼叫 GameManager.CompleteLevel()")]
     public UnityEvent onLevelComplete;
     [Tooltip("沒帶卡就走到門前，參數是要顯示的文字（接 ECHO 提示框）")]
     public UnityEvent<string> onLockedAttempt;
@@ -88,8 +89,14 @@ public class DoorTrigger : MonoBehaviour
         yield return new WaitForSeconds(levelCompleteDelay);
         onLevelComplete.Invoke();
 
+        // Inspector 沒有接任何東西時，直接交給謝竣宇的 GameManager 切下一關
         if (onLevelComplete.GetPersistentEventCount() == 0)
-            ShowDebug("Level complete! (onLevelComplete not connected to GameManager yet)");
+        {
+            if (GameManager.Instance != null)
+                GameManager.Instance.CompleteLevel();
+            else
+                ShowDebug("Level complete! (no GameManager in scene)");
+        }
     }
 
     void ShowDebug(string message)

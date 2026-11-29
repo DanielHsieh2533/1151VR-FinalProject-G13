@@ -8,8 +8,8 @@ using UnityEngine.Events;
 ///
 /// 給鄭基廷：落石、漏電地板直接呼叫 TakeDamage(1) 就好，受傷保護在這裡處理。
 /// 給陳永威：HUD 的 3 顆心接 onHealthChanged(目前心數, 最大心數)；受傷閃紅接 onDamaged。
-/// 給謝竣宇：預設死掉會自己回起點重來；如果要改成由 GameManager 重新載入關卡，
-///           把 autoRespawn 關掉，再把 onDied 接到 GameManager。
+/// 給謝竣宇：場景裡有 GameManager 時，死掉會呼叫 GameManager.RestartCurrentLevel() 重新載入關卡；
+///           沒有 GameManager（例如測試場景）時，才在原地回起點重來。
 /// </summary>
 public class PlayerHealth : MonoBehaviour
 {
@@ -19,7 +19,9 @@ public class PlayerHealth : MonoBehaviour
     public float invincibleDuration = 1f;
 
     [Header("死亡")]
-    [Tooltip("心扣完時自動回到起點、補滿心、鑰匙卡放回原位")]
+    [Tooltip("場景裡有 GameManager 時，由 GameManager 重新載入當前關卡（落石、鑰匙卡都會重置）")]
+    public bool restartLevelViaGameManager = true;
+    [Tooltip("沒有 GameManager 時：心扣完自動回到起點、補滿心、鑰匙卡放回原位")]
     public bool autoRespawn = true;
     [Tooltip("重生點。留空 = 遊戲開始時玩家站的位置")]
     public Transform respawnPoint;
@@ -80,6 +82,12 @@ public class PlayerHealth : MonoBehaviour
         IsDead = true;
         Debug.Log("[PlayerHealth] 心扣完了", this);
         onDied.Invoke();
+
+        if (restartLevelViaGameManager && GameManager.Instance != null)
+        {
+            GameManager.Instance.RestartCurrentLevel();
+            return;
+        }
 
         if (autoRespawn) Respawn();
     }
