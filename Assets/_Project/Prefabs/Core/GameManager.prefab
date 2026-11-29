@@ -44,8 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 969dca954e8e05042bef3d9fa5348b52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  levelConfigs:
-  - {fileID: 11400000, guid: 2424811d0527f164a923a6f3c6e0bf30, type: 2}
-  - {fileID: 11400000, guid: 2720eeb406e8be145996b3b39ca8fdb6, type: 2}
+  levelConfigs: []
   gameSceneName: 01_Game
   mainMenuSceneName: 00_MainMenu
