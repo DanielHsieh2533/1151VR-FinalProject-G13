@@ -5,7 +5,9 @@
 1. 用 Unity 6 打開專案，等腳本編譯完
 2. 上方選單 **G13 → 劉承勳 → 1. 建立 Player、KeyCard、DoorTrigger Prefab**
    - 產生 `Prefabs/Player/Player.prefab`、`Prefabs/Items/KeyCard.prefab`、`Prefabs/Items/DoorTrigger.prefab`
-3. **G13 → 劉承勳 → 2. 建立測試場景（_SandBox）** → 按 Play
+   - 鑰匙卡材質存在 `Art/Materials/KeyCard_Mat.mat`（照資料夾分工，已告知陳永威）
+3. **G13 → 劉承勳 → 2. 建立測試場景（_SandBox/414262272）** → 按 Play
+   - 場景存在 `Scenes/_SandBox/414262272/Sandbox_ChengHsun.unity`
    - WASD 移動、滑鼠看、空白鍵跳、Shift 跑；Esc 放開滑鼠，點畫面重新鎖定
    - 直接走到門前 → 左上角顯示「Need key card」
    - 撿起前方發光的藍色卡 → 再走到門前 → 門消失 → 1.5 秒後顯示「Level complete」
