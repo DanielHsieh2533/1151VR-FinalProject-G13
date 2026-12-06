@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1147415467138375807
+--- !u!1 &4968956383209609300
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,8 +8,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3089358548500518414}
-  - component: {fileID: 4589953182933767176}
+  - component: {fileID: 6279816521775179179}
+  - component: {fileID: 2715233028379886100}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -17,13 +17,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3089358548500518414
+--- !u!4 &6279816521775179179
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1147415467138375807}
+  m_GameObject: {fileID: 4968956383209609300}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0, z: -0}
@@ -32,20 +32,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4589953182933767176
+--- !u!114 &2715233028379886100
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1147415467138375807}
+  m_GameObject: {fileID: 4968956383209609300}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 969dca954e8e05042bef3d9fa5348b52, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   levelConfigs:
-  - {fileID: 11400000, guid: 2424811d0527f164a923a6f3c6e0bf30, type: 2}
-  - {fileID: 11400000, guid: 2720eeb406e8be145996b3b39ca8fdb6, type: 2}
-  gameSceneName: 01_Game
+  - {fileID: 11400000, guid: 89c56e6ed7fc47cfbe6c77448f28686a, type: 2}
+  - {fileID: 11400000, guid: 3f61c95c23984be3abf44840a934bec3, type: 2}
+  - {fileID: 11400000, guid: 0cedb266a60e447ab8c55be512786740, type: 2}
   mainMenuSceneName: 00_MainMenu
+  gameSceneName: 01_Game
+  useSeparateResultScene: 0
+  resultSceneName: 02_Result
