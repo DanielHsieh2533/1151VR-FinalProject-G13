@@ -1,0 +1,32 @@
+{
+    "name": "G13.Player.Cardboard",
+    "rootNamespace": "",
+    "references": [
+        "Google.XR.Cardboard",
+        "Unity.XR.Management",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "G13_CARDBOARD",
+        "G13_XR_MANAGEMENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.google.xr.cardboard",
+            "expression": "1.0.0",
+            "define": "G13_CARDBOARD"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "G13_XR_MANAGEMENT"
+        }
+    ],
+    "noEngineReferences": false
+}
