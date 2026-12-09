@@ -1,0 +1,33 @@
+{
+    "name": "G13.Player.Cardboard.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "G13_CARDBOARD",
+        "G13_XR_MANAGEMENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.google.xr.cardboard",
+            "expression": "1.0.0",
+            "define": "G13_CARDBOARD"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "G13_XR_MANAGEMENT"
+        }
+    ],
+    "noEngineReferences": false
+}
