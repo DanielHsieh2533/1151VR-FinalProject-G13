@@ -2,15 +2,23 @@
 
 ## 怎麼用
 
-1. 用 Unity 6 打開專案，等腳本編譯完
-2. 上方選單 **G13 → 劉承勳 → 1. 建立 Player、KeyCard、DoorTrigger Prefab**
-   - 產生 `Prefabs/Player/Player.prefab`、`Prefabs/Items/KeyCard.prefab`、`Prefabs/Items/DoorTrigger.prefab`
-   - 鑰匙卡材質存在 `Art/Materials/KeyCard_Mat.mat`（照資料夾分工，已告知陳永威）
-3. **G13 → 劉承勳 → 2. 建立測試場景（_SandBox/414262272）** → 按 Play
-   - 場景存在 `Scenes/_SandBox/414262272/Sandbox_ChengHsun.unity`
-   - WASD 移動、滑鼠看、空白鍵跳、Shift 跑；Esc 放開滑鼠，點畫面重新鎖定
-   - 直接走到門前 → 左上角顯示「Need key card」
-   - 撿起前方發光的藍色卡 → 再走到門前 → 門消失 → 1.5 秒後顯示「Level complete」
+Prefab 和測試場景都已經在 repo 裡，拉下來就能用：
+
+| 檔案 | 位置 |
+|---|---|
+| 玩家 | `Prefabs/Player/Player.prefab` |
+| 鑰匙卡 | `Prefabs/Items/KeyCard.prefab`（材質 `Art/Materials/KeyCard_Mat.mat`） |
+| 艙門感應區 | `Prefabs/Items/DoorTrigger.prefab` |
+| 測試場景 | `Scenes/_SandBox/414262272/Sandbox_ChengHsun.unity` |
+
+測試方式：打開 `Sandbox_ChengHsun.unity` → 按 Play
+- WASD 移動、滑鼠看、空白鍵跳、Shift 跑；Esc 放開滑鼠，點畫面重新鎖定
+- 直接走到門前 → 左上角顯示「Need key card」
+- 撿起前方發光的藍色卡 → 再走到門前 → 門消失 → 1.5 秒後顯示「Level complete」
+  （測試場景沒有 GameManager，所以不會真的換關）
+
+Prefab 壞掉或想重做時：上方選單 **G13 → 劉承勳 → 1.** 會重新產生三個 Prefab，**2.** 會重新產生測試場景。
+重跑會覆蓋舊檔，手動調整過的設定會不見。
 
 ## 腳本一覽
 
@@ -39,8 +47,11 @@ Player 的 Tag 是 `Player`；CharacterController、PlayerHealth 都在同一個
 - 受傷 1 秒保護已經在 `TakeDamage` 裡處理，不用自己做
 
 **謝竣宇（GameManager）**：已經自動接好，不用設定
-- 帶卡開門、動畫播完後，DoorTrigger 會呼叫 `GameManager.Instance.CompleteLevel()`
-  （如果在 Inspector 的 `On Level Complete` 接了別的東西，就改用 Inspector 的設定）
+- 帶卡開門、動畫播完後，DoorTrigger 會先觸發 `On Level Complete`，再呼叫 `GameManager.Instance.CompleteLevel()`
+  - `On Level Complete` 接了別的東西（例如 01_Game 裡張智瑜的測試腳本）也照樣會換關
+  - 不想讓這扇門換關時，取消勾選 DoorTrigger 的 `Notify Game Manager`
+  - 如果有人在 `On Level Complete` 直接接了 `GameManager.CompleteLevel`，DoorTrigger 就不會再呼叫一次，不會一次跳兩關
+- **GameManager 必須在場景裡才會換關**：目前 `00_MainMenu` 和 `01_Game` 都還沒放 `Prefabs/Core/GameManager.prefab`
 - 心扣完時，PlayerHealth 會呼叫 `GameManager.Instance.RestartCurrentLevel()`
 - 場景裡沒有 GameManager（例如測試場景）時，門只顯示「Level complete」，死掉則在原地回起點
 
@@ -51,6 +62,6 @@ Player 的 Tag 是 `Player`；CharacterController、PlayerHealth 都在同一個
 
 ## 之後要做 VR 時
 
-目前控制器只有鍵盤滑鼠，老師發的 PS4 手把和 Cardboard 之後再接。專案還沒裝 XR Interaction Toolkit；裝好後 Player 要換成 XR Origin，
+目前控制器只有鍵盤滑鼠，老師發的 PS4 手把和 Cardboard 之後再接。XR Interaction Toolkit 已由謝竣宇匯入（含 XR Device Simulator）；之後 Player 要換成 XR Origin，
 `PlayerInventory`、`PlayerHealth`、`KeyCard`、`DoorTrigger` 都不用改，只要新的玩家物件 Tag 是 `Player`、
 掛上 `PlayerInventory` 和 `PlayerHealth`，並且有 CharacterController（或 Rigidbody，否則 Trigger 不會觸發）即可。
