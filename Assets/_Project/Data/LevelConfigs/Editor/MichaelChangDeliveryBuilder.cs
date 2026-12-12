@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -35,12 +37,31 @@ public static class MichaelChangDeliveryBuilder
             AssetDatabase.AddObjectToAsset(font.material, font);
             foreach (var texture in font.atlasTextures) AssetDatabase.AddObjectToAsset(texture, font);
         }
-        // Unity 6 的 TMP 預設會在編輯器退出時清空動態字型；保留已預載的中文字元。
+        // 先以動態模式補齊字元，完成後以靜態圖集交付。
+        font.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+        string fontPath = Application.dataPath + "/_Project/Data/LevelConfigs/Fonts/NotoSansCJKtc-Regular.otf";
         var fontSettings = new SerializedObject(font);
         fontSettings.FindProperty("m_ClearDynamicDataOnBuild").boolValue = false;
+        // 烘焙時指定專案字型來源；儲存前移除本機絕對路徑。
+        fontSettings.FindProperty("m_SourceFontFile").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<Font>(Root + "Fonts/NotoSansCJKtc-Regular.otf");
+        fontSettings.FindProperty("m_SourceFontFilePath").stringValue = fontPath;
         fontSettings.ApplyModifiedPropertiesWithoutUndo();
         string all = JsonUtility.ToJson(catalog) + "Lv1 教學關 Lv2 進階關 Lv3 挑戰關 ECHO 0123456789 個人測試：已切換至；正式場景切換由 Core 整合。sentinel";
-        if (!font.TryAddCharacters(all, out string missing)) throw new Exception("Missing glyphs: " + missing);
+        font.ReadFontAssetDefinition();
+        var needed = new StringBuilder();
+        foreach (char ch in new HashSet<char>(all))
+            if (!font.HasCharacter(ch)) needed.Append(ch);
+        // TMP 在字元原已存在、沒有新 glyph 要加入時也可能回傳 false。
+        // 只新增缺字，再以實際字元表驗收，讓重跑工具保持可重複執行。
+        if (needed.Length > 0) font.TryAddCharacters(needed.ToString(), out string missing);
+        foreach (char ch in new HashSet<char>(all))
+            if (!font.HasCharacter(ch)) throw new Exception("Missing glyph: " + ch);
+        // 所有交付文字已烘焙，儲存時移除本機絕對路徑，避免移機後失效。
+        fontSettings.Update();
+        fontSettings.FindProperty("m_SourceFontFilePath").stringValue = "";
+        fontSettings.ApplyModifiedPropertiesWithoutUndo();
+        font.atlasPopulationMode = AtlasPopulationMode.Static;
         EditorUtility.SetDirty(font);
         EditorUtility.SetDirty(font.material);
         foreach (var texture in font.atlasTextures) EditorUtility.SetDirty(texture);
