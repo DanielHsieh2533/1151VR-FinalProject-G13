@@ -1,44 +1,76 @@
 張智瑜 / Michael Chang / 414262284 / 斷電太空站 Escape
+更新：2026-12-13；依提案第 2、9、18–22 頁及 main b98b1b3 核對。
 
-本次只新增 Audio/、Data/LevelConfigs/ 與 Scenes/_SandBox/414262284/。
-Core、Player、UI、01_Game、00_MainMenu、Packages 與 ProjectSettings 均未修改。
+交付範圍
+Audio/、Data/LevelConfigs/、Scenes/_SandBox/414262284/。
+不修改 Core、Player、UI、01_Game、00_MainMenu、Packages、ProjectSettings。
+正式英文署名 Michael Chang；Unity 檔名與類別使用 MichaelChang。
 
-Unity 6000.6.0f1：
-G13 > 張智瑜 > 建立交付資產與個人測試場景
-G13 > 張智瑜 > 驗證交付
-建立工具保留已存在的資料、Prefab 與場景，避免覆蓋人工調整。
-若要重新產生，請先自行備份並移除自己目錄內對應的產物。
+已提供的內容
+- EchoHints：故事開場、操作、落石、地板、尋卡、缺卡、拾卡、開門及 Lv2 新障礙說明。
+- EchoSupport.prefab：ECHO 文字與拾卡／開門音效；自動訂閱既有互動事件。
+- Lv1_Config、Lv2_Config、Lv3_Config：三關提案數值，正式整合請依序使用全部三份。
+- KeyCardPickup.wav、DoorOpen.wav：原創程序合成；來源及播放建議見 Audio/SFX/AudioSourceLicense.txt。
+- Sandbox_MichaelChang：只驗證自己的提示與音效，不代替正式遊戲或障礙機制。
 
-正式場景整合（由場景 / Core 負責人操作）：
-1. GameManager 的 levelConfigs 依序指派 Data/LevelConfigs/Lv1_Config、Lv2_Config；
-   Lv3_Config 是原提案延伸的預備資料，本週只驗收到 Lv2 時不要加入第三關。
-2. 把 Data/LevelConfigs/EchoSupport.prefab 拖到 01_Game，一個場景只放一份。
-3. autoBindSceneEvents 預設開啟：Start 訂閱現有 PlayerInventory、KeyCard、DoorTrigger；
-   不用再在 Inspector 重接同一事件，避免提示 / 音效重複。
-   動態生成的玩家 / 卡片 / 門須在此元件 Start 前存在；否則改用手動接線。
-4. 手動模式先關閉 autoBindSceneEvents，再接：
+三關資料（試玩前基準，沒有捏造試玩或調整結果）
+Lv1：落石 6 秒；B 區關；地板 2 塊；不閃爍；教學開啟。
+Lv2：落石 4 秒；B 區開；地板 5 塊；3 秒閃爍；只提示新障礙及必要互動狀態。
+Lv3：落石 2.5 秒；B 區開；地板 8 塊；2 秒閃爍；教學關閉。
+缺卡屬必要操作回饋，Lv3 仍保留；不是路線教學。
+3 顆心、每關 1 張卡、受傷保護 1 秒及紅圈預警 1 秒由原負責模組處理。
+LevelConfig 沒有 HP、卡片數或落石重力欄位；未擅自改共用介面。
+
+正式場景整合（由場景／Core 負責人操作）
+1. 將 GameManager 與 LevelManager Prefab 放入正式場景最外層。
+   GameManager.levelConfigs 依序放 Lv1_Config、Lv2_Config、Lv3_Config。
+   若主選單先建立並保留 GameManager，該實例也必須有同樣三份資料。
+2. 一個場景放一份 EchoSupport.prefab；已存在時不要重複新增。
+   現有 autoBindSceneEvents 預設開啟，Start 訂閱 PlayerInventory、KeyCard、DoorTrigger。
+   不要同時手動接同一事件，避免提示與音效重複。
+3. 手動模式先關閉 autoBindSceneEvents，再接：
    PlayerInventory.onKeyCardPicked -> EchoPresenter.OnKeyCardPicked
-   KeyCard.onPickedUp -> EchoPresenter.PlayPickupSound（該卡沒有自己 pickupSound 時才接）
+   KeyCard.onPickedUp -> EchoPresenter.PlayPickupSound（該卡沒有自己的 pickupSound 時）
    DoorTrigger.onLockedAttempt(string) -> EchoPresenter.OnLockedAttempt(string)
    DoorTrigger.onDoorOpened -> EchoPresenter.OnDoorOpened
-5. Lv1 紅圈區前、漏電區前、艙門前可各擺一個 BoxCollider IsTrigger + EchoHintZone，
-   分別選 Rock、Floor、BeforeDoor，並指派同場景 EchoPresenter。
-6. EchoSupport 不負責開門動畫、傷害、關卡切換，也不偷偷建立 GameManager。
-   GameManager / LevelManager / 障礙數值套用仍由各負責人完成。
-7. 缺卡回饋屬於必要操作提示，Lv3 仍顯示；Lv3 關閉的是教學與路線提示。
-8. EchoSupport 使用螢幕 Canvas，符合本週鍵鼠測試；VR world-space HUD 需與 UI / XR 負責人另行整合。
+   動態生成的玩家／卡片／門若在 EchoPresenter.Start 之後才出現，請採手動接線。
+4. 在實際落石區前、漏電區前、艙門前擺放 EchoHintZone：
+   BoxCollider 勾 IsTrigger，分別選 Rock、Floor、BeforeDoor，指向同場景 EchoPresenter。
+5. 正式換關由 DoorTrigger 通知 GameManager；請使用正式流程。
+   main b98b1b3 的 01_Game 還接著 MichaelChangSandboxFlow.NextLevel，
+   且未見 GameManager／LevelManager 實例，需由場景／Core 負責人完成整合。
+   正式場景請移除個人測試換關接線及 SandboxFlow，勿把預覽當成正式通關。
+6. 障礙負責人讀取 GameManager.Instance.CurrentLevelConfig，
+   套用 rockSpawnInterval、enableRockZoneB、activeElectricFloorCount、electricFloorBlinkInterval。
+   場景中的 RockA／RockB／ElectricFloor 物件名稱不代表機制已完成。
+7. EchoSupport 不實作落石、地板傷害、開門動畫、死亡、正式換關或結算。
 
-資料數值：
-Lv1：落石 6 秒；B 區關；地板 2；閃爍 0；ECHO 開。
-Lv2：落石 4 秒；B 區開；地板 5；閃爍 3 秒；只提示新障礙與互動狀態。
-Lv3：落石 2.5 秒；B 區開；地板 8；閃爍 2 秒；教學關閉。
-原 LevelConfig 沒有 HP、鑰匙卡數、落石速度 / 重力欄位；未擅自新增介面或捏造額外數值。
-3 顆心、每關一張卡、受傷保護 1 秒、紅圈預警 1 秒是提案規則，由原負責模組處理。
+操作提示及 VR 界線
+- 鍵鼠：WASD、滑鼠、空白鍵。
+- 已連接手把：左搖桿移動、右搖桿觀察、下方按鈕跳躍。
+- PlayerController.IsHeadTracking 為 true 時：轉頭觀察；手機按住螢幕前進、
+  放開停止；電腦模擬用 WASD 移動。
+- 每次 Lv1 操作提示出現時，依當時玩家模式／連接裝置選擇文字；
+  不是追蹤玩家最後按下的裝置，手把插著時一般模式優先顯示手把說明。
+- 目前 EchoSupport 使用 Screen Space Overlay。頭戴式 VR 的 HUD 與可讀性
+  必須由 UI／XR 負責人配置後實機驗收；本交付不聲稱 VR 驗收通過。
 
-設計補充：
-ECHO 逐字提示、每則 7 秒、螢幕位置、青色字色、音效音高與播放音量是本次補充設計。
-紅圈、地板教學只提供文字與區域元件，個人測試場景沒有實作或驗證障礙機制。
-Sandbox_MichaelChang 的 NextLevel 只切換預覽資料 / Lv2 顯示；不冒充正式 GameManager 場景重載測試。
+自己的 Sandbox 驗證
+Unity 6000.6.0f1：
+G13 > 張智瑜 > 建立交付資產與個人測試場景
+G13 > 張智瑜 > 驗證交付（會開啟個人場景並進入 Play）
+建立工具保留既有資料、Prefab 與場景，避免覆蓋人工調整。
+Sandbox 的 DoorTrigger.notifyGameManager = false，避免誤載入正式場景。
+驗證包含三份 Config、中文字元、開場、操作提示、三個真實教學觸發區、
+缺卡、拾卡、開門、音效事件、Lv2 預覽與 Lv2／Lv3 提示政策。
+Sandbox NextLevel 只改預覽資料與文字，不重載場景、不重置完整關卡，
+也不驗證障礙、受傷、死亡、連續三關或結算。
 
-音效是原創程序合成 PCM WAV；授權與播放建議在 Audio/SFX/AudioSourceLicense.txt。
-中文來源字型為 Noto Sans CJK TC，隨附 SIL OFL 授權；未複製 Windows 字型至專案。
+完整遊戲驗收與調參
+詳見 MichaelChangAcceptance.txt、MichaelChangPlaytest.csv。
+障礙與正式換關未接好前，只維護基準資料，不填造試玩結果。
+整合後才可依試玩紀錄調整自己負責的 Config 與 ECHO／音效，
+必要時與各模組負責人協調；不代改他人的模組。
+中文來源字型為 Noto Sans CJK TC，隨附 SIL OFL 授權。
+交付字型使用已烘焙的靜態圖集；新增台詞後請重跑建立工具，再執行驗證。
+建立工具只補缺字並核對實際字元表，避免 TMP 重複加入已存在字元時誤報失敗。

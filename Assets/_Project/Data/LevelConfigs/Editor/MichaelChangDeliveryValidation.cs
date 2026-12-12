@@ -49,36 +49,56 @@ public static class MichaelChangDeliveryValidation
                 case 0:
                     flow.player.lockCursor = false; flow.player.InputEnabled = false;
                     Check(p.CurrentMessage.Contains("甦醒"), "Arrival shown in TMP");
-                    flow.player.Teleport(new Vector3(0, .05f, 18), Quaternion.identity);
+                    Check(!flow.door.notifyGameManager, "Sandbox does not reload formal game scene");
                     break;
                 case 1:
+                    string movement = flow.player.IsHeadTracking ? p.hints.movementVr :
+                        UnityEngine.InputSystem.Gamepad.current != null ? p.hints.movementGamepad : p.hints.movement;
+                    Check(p.CurrentMessage == movement, "Movement hint matches active controls");
+                    flow.player.Teleport(new Vector3(0, .05f, 5), Quaternion.identity);
+                    break;
+                case 2:
+                    Check(p.CurrentMessage == p.hints.rock, "Real rock teaching trigger");
+                    flow.player.Teleport(new Vector3(0, .05f, 9), Quaternion.identity);
+                    break;
+                case 3:
+                    Check(p.CurrentMessage == p.hints.floor, "Real floor teaching trigger");
+                    flow.player.Teleport(new Vector3(0, .05f, 15), Quaternion.identity);
+                    break;
+                case 4:
+                    Check(p.CurrentMessage == p.hints.beforeDoor, "Real before-door teaching trigger");
+                    flow.player.Teleport(new Vector3(0, .05f, 18), Quaternion.identity);
+                    break;
+                case 5:
                     Check(p.CurrentMessage.Contains("需要鑰匙卡") && !flow.door.IsOpen, "Locked door feedback");
                     string screenshot = Environment.GetEnvironmentVariable("MichaelChang_SCREENSHOT");
                     if (!string.IsNullOrEmpty(screenshot)) ScreenCapture.CaptureScreenshot(screenshot);
                     flow.player.Teleport(new Vector3(1, .05f, 12), Quaternion.identity);
                     break;
-                case 2:
+                case 6:
                     Check(flow.player.GetComponent<PlayerInventory>().HasKeyCard && !flow.card.gameObject.activeSelf, "Real key trigger collected card");
                     Check(p.CurrentMessage.Contains("鑰匙卡已取得") && p.soundSource.isPlaying, "Pickup TMP and audio event");
                     flow.player.Teleport(new Vector3(0, .05f, 18), Quaternion.identity);
                     break;
-                case 3:
+                case 7:
                     Check(flow.door.IsOpen && p.CurrentMessage.Contains("艙門開啟中") && p.soundSource.isPlaying, "Door TMP and audio event");
                     break;
-                case 4:
+                case 8:
                     Check(p.previewConfig.levelNumber == 2 && p.levelText.text.Contains("Lv2"), "Sandbox Lv2 display");
+                    p.Show("sentinel"); p.ShowRockHint(); p.ShowFloorHint(); p.ShowBeforeDoorHint();
+                    Check(p.CurrentMessage == "sentinel", "Lv2 suppresses repeated Lv1 teaching");
                     // 驗證 Lv3 不顯示教學；必要的缺卡回饋仍保留。
-                    p.previewConfig = flow.configs[2]; p.Show("sentinel"); p.ShowRockHint();
+                    p.previewConfig = flow.configs[2]; p.Show("sentinel"); p.ShowRockHint(); p.ShowFloorHint(); p.ShowBeforeDoorHint();
                     Check(p.CurrentMessage == "sentinel", "Lv3 suppresses tutorial");
                     p.OnLockedAttempt("需要鑰匙卡"); Check(p.CurrentMessage.Contains("需要鑰匙卡"), "Lv3 locked feedback");
                     SessionState.SetBool(Key, false);
-                    Debug.Log("MichaelChang_VALIDATION_OK: configs, CJK glyphs, arrival, locked, pickup, audio, opening, sandbox Lv2, Lv3 policy");
+                    Debug.Log("MichaelChang_VALIDATION_OK: configs, CJK glyphs, arrival, controls, three teaching triggers, locked, pickup, audio, opening, sandbox Lv2, Lv2/Lv3 policy");
                     if (Application.isBatchMode) EditorApplication.Exit(0);
                     else EditorApplication.ExitPlaymode();
                     return;
             }
             phase++;
-            next = EditorApplication.timeSinceStartup + (phase == 4 ? 1.7 : .25);
+            next = EditorApplication.timeSinceStartup + (phase == 1 ? p.messageSeconds + .2 : phase == 8 ? flow.door.levelCompleteDelay + .2 : .25);
         }
         catch (Exception e)
         {
