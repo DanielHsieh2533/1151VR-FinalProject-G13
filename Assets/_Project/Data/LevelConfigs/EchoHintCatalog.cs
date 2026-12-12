@@ -6,6 +6,8 @@ public class EchoHintCatalog : ScriptableObject
 {
     [TextArea] public string arrival = "ECHO：工程師，你已甦醒。曙光號遭隕石撞擊，請沿走廊前往逃生艙。";
     [TextArea] public string movement = "ECHO：WASD 移動、滑鼠觀察、空白鍵跳躍。先確認前方路線再前進。";
+    [TextArea] public string movementGamepad = "ECHO：左搖桿移動、右搖桿觀察，下方按鈕跳躍。先確認前方路線再前進。";
+    [TextArea] public string movementVr = "ECHO：轉頭觀察；手機按住螢幕前進、放開停止。電腦模擬時用 WASD 移動。先確認路線。";
     [TextArea] public string rock = "ECHO：紅圈亮起後一秒會有落石，請離開預警範圍。";
     [TextArea] public string floor = "ECHO：前方有通電地板，請繞開；跳躍離地時不會受到地板傷害。";
     [TextArea] public string beforeDoor = "ECHO：先找到走廊內的鑰匙卡，走過去即可拾取，再靠近艙門感應區。";

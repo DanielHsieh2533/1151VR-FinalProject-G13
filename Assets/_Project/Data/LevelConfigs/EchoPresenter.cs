@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 // 拖入場景的獨立交付元件；只訂閱既有事件，不改 Player / Core / UI。
 public class EchoPresenter : MonoBehaviour
@@ -60,10 +61,20 @@ public class EchoPresenter : MonoBehaviour
     {
         Show(hints.arrival);
         yield return new WaitForSecondsRealtime(messageSeconds);
-        Show(hints.movement);
+        Show(MovementHint());
         yield return new WaitForSecondsRealtime(messageSeconds);
         Show(hints.beforeDoor);
         intro = null;
+    }
+
+    string MovementHint()
+    {
+        var player = FindAnyObjectByType<PlayerController>();
+        if (player != null && player.IsHeadTracking && !string.IsNullOrEmpty(hints.movementVr))
+            return hints.movementVr;
+        if (Gamepad.current != null && !string.IsNullOrEmpty(hints.movementGamepad))
+            return hints.movementGamepad;
+        return hints.movement;
     }
 
     void Update()

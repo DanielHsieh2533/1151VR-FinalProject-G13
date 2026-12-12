@@ -132,7 +132,8 @@ public static class MichaelChangDeliveryBuilder
         door.onDoorOpened = new UnityEngine.Events.UnityEvent();
         door.onLevelComplete = new UnityEngine.Events.UnityEvent();
         door.onLockedAttempt = new UnityEngine.Events.UnityEvent<string>();
-        // 個人場景不呼叫正式 GameManager；測試專用控制器模擬套用 Lv2。
+        // 個人場景不呼叫正式 GameManager；測試專用控制器只預覽下一份資料。
+        door.notifyGameManager = false;
         var flow = new GameObject("SandboxFlow").AddComponent<MichaelChangSandboxFlow>();
         flow.door = door; flow.player = player.GetComponent<PlayerController>(); flow.card = key.GetComponent<KeyCard>();
         flow.configs = new[] { config, AssetDatabase.LoadAssetAtPath<LevelConfig>(Root + "Lv2_Config.asset"), AssetDatabase.LoadAssetAtPath<LevelConfig>(Root + "Lv3_Config.asset") };

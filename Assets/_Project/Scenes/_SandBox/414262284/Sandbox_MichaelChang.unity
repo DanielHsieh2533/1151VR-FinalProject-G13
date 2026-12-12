@@ -1375,6 +1375,7 @@ MonoBehaviour:
   openTriggerName: Open
   fallbackDoorObject: {fileID: 1761252824}
   consumeKeyCard: 1
+  notifyGameManager: 0
   levelCompleteDelay: 1.5
   lockedMessage: "\u9700\u8981\u9470\u5319\u5361"
   onDoorOpened:
