@@ -99,3 +99,13 @@ Sandbox NextLevel 只改預覽資料與文字，不重載場景、不重置完�
 - 此為 Play 模式自動定位與互動驗證，未儲存正式場景；不是自然步行、死亡重來、手機／VR、五人真人試玩或展示影片驗收。
 - 音效檢查包含播放次數、播放狀態與數位輸出訊號；不代表耳機／手機喇叭的主觀音量已由真人確認。
 - 原始測試資料與日誌放本機 work，不將未完成的真人試玩填成已完成。
+
+2026-12-14 試玩、影片與難度確認準備
+- Handoff/MichaelChangPlaytestGuide.pdf：中等詳細度，主持流程與六題短問卷。
+- 優先使用 Handoff/MichaelChangPlaytestSummary.csv：五人各填一列，未玩關卡填「未玩」。
+  舊版詳細表保留備用，不必重複填；本次沒有新增任何真實試玩結果。
+- Handoff/MichaelChangVideoNarration.pdf 與 MichaelChangVideoShotPlan.pdf：旁白與拍攝設計分開。
+  只規劃遊戲畫面，不要求真人出鏡；簡單分段、字幕與遊戲音效，旁白選用。
+  Handoff/MichaelChangVideoShots.csv 目前全部未錄；尚無成片，也尚未確認錄影工具。
+- Handoff/MichaelChangDifficultyReview.pdf：保留原提案／正式場景差異與給陳永威的確認訊息草稿。
+  尚未傳送訊息或取得最終難度共識，不修改正式場景或三份原始 Config。
