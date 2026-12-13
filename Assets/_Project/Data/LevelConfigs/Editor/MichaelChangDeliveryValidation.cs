@@ -130,6 +130,8 @@ public static class MichaelChangDeliveryValidation
             Check(echo.ActiveConfig == configs[2] && echo.CurrentMessage == "sentinel", "Scene Lv3 suppresses pickup and door teaching");
             echo.OnLockedAttempt("需要鑰匙卡");
             Check(echo.CurrentMessage.Contains("需要鑰匙卡"), "Scene Lv3 keeps necessary locked feedback");
+            echo.OnKeyCardPicked();
+            Check(echo.CurrentMessage == "", "Scene Lv3 clears obsolete locked feedback after pickup");
             echo.previewConfig = configs[0];
             Check(echo.ActiveConfig == configs[0], "Scene returns to Lv1");
             echo.previewConfig = null;

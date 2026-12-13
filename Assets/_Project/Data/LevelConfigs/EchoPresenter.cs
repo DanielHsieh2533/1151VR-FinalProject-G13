@@ -17,6 +17,10 @@ public class EchoPresenter : MonoBehaviour
     public LevelConfig previewConfig;
     public bool autoBindSceneEvents = true;
     public float messageSeconds = 7f;
+#if UNITY_EDITOR
+    // 正式場景測試用：記錄實際發出的播放呼叫，不改變音效行為。
+    public event System.Action<AudioClip> SoundPlayedForValidation;
+#endif
 
     PlayerInventory[] inventories;
     DoorTrigger[] doors;
@@ -142,16 +146,31 @@ public class EchoPresenter : MonoBehaviour
     {
         InterruptIntro();
         if (hints != null && ActiveConfig != null && ActiveConfig.showEchoHints) Show(hints.pickedUp);
+        else if (hints != null && hintText != null && CurrentMessage == hints.needKeyCard)
+        {
+            // Lv3 不顯示拾卡教學，但卡已取得，不能繼續留下「需要鑰匙卡」。
+            hintText.text = "";
+            hasMessage = false;
+        }
     }
 
     // 手動接線時可接 KeyCard.onPickedUp；自動模式會檢查該卡有沒有自己的音效。
-    public void PlayPickupSound() { if (soundSource != null && pickupSound != null) soundSource.PlayOneShot(pickupSound, 0.65f); }
+    public void PlayPickupSound() { PlaySound(pickupSound); }
+
+    void PlaySound(AudioClip clip)
+    {
+        if (soundSource == null || clip == null) return;
+        soundSource.PlayOneShot(clip, 0.65f);
+#if UNITY_EDITOR
+        SoundPlayedForValidation?.Invoke(clip);
+#endif
+    }
 
     public void OnDoorOpened()
     {
         InterruptIntro();
         if (hints != null && ActiveConfig != null && ActiveConfig.showEchoHints) Show(hints.doorOpened);
-        if (soundSource != null && doorSound != null) soundSource.PlayOneShot(doorSound, 0.65f);
+        PlaySound(doorSound);
     }
 
     void OnDestroy()
