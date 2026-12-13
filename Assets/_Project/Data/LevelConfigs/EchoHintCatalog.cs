@@ -8,11 +8,11 @@ public class EchoHintCatalog : ScriptableObject
     [TextArea] public string movement = "ECHO：WASD 移動、滑鼠觀察、空白鍵跳躍。先確認前方路線再前進。";
     [TextArea] public string movementGamepad = "ECHO：左搖桿移動、右搖桿觀察，下方按鈕跳躍。先確認前方路線再前進。";
     [TextArea] public string movementVr = "ECHO：轉頭觀察；手機按住螢幕前進、放開停止。電腦模擬時用 WASD 移動。先確認路線。";
-    [TextArea] public string rock = "ECHO：紅圈亮起後一秒會有落石，請離開預警範圍。";
+    [TextArea] public string rock = "ECHO：紅圈出現後很快會有落石，請立即離開預警範圍。";
     [TextArea] public string floor = "ECHO：前方有通電地板，請繞開；跳躍離地時不會受到地板傷害。";
     [TextArea] public string beforeDoor = "ECHO：先找到走廊內的鑰匙卡，走過去即可拾取，再靠近艙門感應區。";
     [TextArea] public string needKeyCard = "ECHO：需要鑰匙卡。請返回走廊尋找發光的卡片，再回到艙門。";
     [TextArea] public string pickedUp = "ECHO：鑰匙卡已取得。請前往艙門，進入感應區即可開門。";
     [TextArea] public string doorOpened = "ECHO：艙門開啟中，請稍候。系統將帶你進入下一區。";
-    [TextArea] public string levelTwo = "ECHO：進入第二區。落石區 B 已啟用，通電地板會每三秒切換，請觀察後通過。";
+    [TextArea] public string levelTwo = "ECHO：進入第二區。落石區 B 已啟用，通電地板會交替通電，請觀察時機再通過。";
 }
