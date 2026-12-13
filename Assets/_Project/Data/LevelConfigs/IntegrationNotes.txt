@@ -1,5 +1,5 @@
 張智瑜 / Michael Chang / 414262284 / 斷電太空站 Escape
-更新：2026-12-13；依提案第 2、9、18–22 頁及 main b98b1b3 核對。
+更新：2026-12-13；依提案與 main 8f440aa 的新版連續走廊核對。
 
 交付範圍
 Audio/、Data/LevelConfigs/、Scenes/_SandBox/414262284/。
@@ -36,13 +36,16 @@ LevelConfig 沒有 HP、卡片數或落石重力欄位；未擅自改共用介�
    動態生成的玩家／卡片／門若在 EchoPresenter.Start 之後才出現，請採手動接線。
 4. 在實際落石區前、漏電區前、艙門前擺放 EchoHintZone：
    BoxCollider 勾 IsTrigger，分別選 Rock、Floor、BeforeDoor，指向同場景 EchoPresenter。
-5. 正式換關由 DoorTrigger 通知 GameManager；請使用正式流程。
-   main b98b1b3 的 01_Game 還接著 MichaelChangSandboxFlow.NextLevel，
-   且未見 GameManager／LevelManager 實例，需由場景／Core 負責人完成整合。
-   正式場景請移除個人測試換關接線及 SandboxFlow，勿把預覽當成正式通關。
-6. 障礙負責人讀取 GameManager.Instance.CurrentLevelConfig，
-   套用 rockSpawnInterval、enableRockZoneB、activeElectricFloorCount、electricFloorBlinkInterval。
-   場景中的 RockA／RockB／ElectricFloor 物件名稱不代表機制已完成。
+5. main 8f440aa 已採連續走廊：門事件由 CorridorStageController 控制進入 Lv2／Lv3／結算，
+   notifyGameManager 關閉，避免開門又觸發 Core 的重新載入流程。
+   EchoPresenter 在場景更新 previewConfig 後採用該關設定；清空時回到 Core。
+   previewConfig 未變更前，仍採用 GameManager，保留舊式場景重載的相容性。
+   同一扇門請勿同時連續換段又呼叫 Core 重載，以免產生兩套流程。
+6. 新版各段 StageHazardController 直接指派各自的 LevelConfig，還有額外難度覆寫。
+   目前正式場景覆寫：Lv1 落石 2 秒／地板 4 塊／閃爍 2.2 秒；
+   Lv2 為 1.35 秒／6 塊／1.5 秒；Lv3 為 1.25 秒／8 塊／1.35 秒。
+   這些值與原提案基準不同，須由本人與陳永威確認最終規則，不能只改 Config 就認定遊戲生效。
+   若恢復 Core 重載模式，原障礙模組才透過 GameManager.CurrentLevelConfig 讀取數值。
 7. EchoSupport 不實作落石、地板傷害、開門動畫、死亡、正式換關或結算。
 
 操作提示及 VR 界線
@@ -74,3 +77,11 @@ Sandbox NextLevel 只改預覽資料與文字，不重載場景、不重置完�
 中文來源字型為 Noto Sans CJK TC，隨附 SIL OFL 授權。
 交付字型使用已烘焙的靜態圖集；新增台詞後請重跑建立工具，再執行驗證。
 建立工具只補缺字並核對實際字元表，避免 TMP 重複加入已存在字元時誤報失敗。
+
+新版相容驗證補充
+- 驗證 GameManager 停在 Lv1、場景切至 Lv2/Lv3 時，ECHO 仍採正確的關卡設定。
+- Lv3 關閉拾卡／開門教學，但保留必要缺卡回饋；回 Lv1 與清空場景設定也會驗證。
+- Lv2 提示不再寫死「每三秒」，避免正式場景另外設定閃爍速度時提示與實況不符。
+- 原提案 Config 數值保持不變。新版 StageHazardController 有額外難度設定，
+  最終採用數值仍需與陳永威確認；不能只改 Config 就聲稱完成實際遊戲調參。
+- 本次只驗證自己的個人場景及設定同步，不聲稱完成新版完整三關／手機實機驗收。

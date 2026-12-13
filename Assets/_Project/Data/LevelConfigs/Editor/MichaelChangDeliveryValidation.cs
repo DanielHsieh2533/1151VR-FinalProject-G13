@@ -91,8 +91,9 @@ public static class MichaelChangDeliveryValidation
                     p.previewConfig = flow.configs[2]; p.Show("sentinel"); p.ShowRockHint(); p.ShowFloorHint(); p.ShowBeforeDoorHint();
                     Check(p.CurrentMessage == "sentinel", "Lv3 suppresses tutorial");
                     p.OnLockedAttempt("需要鑰匙卡"); Check(p.CurrentMessage.Contains("需要鑰匙卡"), "Lv3 locked feedback");
+                    ValidateSceneConfigSync(flow.configs);
                     SessionState.SetBool(Key, false);
-                    Debug.Log("MichaelChang_VALIDATION_OK: configs, CJK glyphs, arrival, controls, three teaching triggers, locked, pickup, audio, opening, sandbox Lv2, Lv2/Lv3 policy");
+                    Debug.Log("MichaelChang_VALIDATION_OK: configs, CJK glyphs, interaction/audio, scene-driven Lv2/Lv3, return to Lv1, GameManager fallback");
                     if (Application.isBatchMode) EditorApplication.Exit(0);
                     else EditorApplication.ExitPlaymode();
                     return;
@@ -105,6 +106,47 @@ public static class MichaelChangDeliveryValidation
             SessionState.SetBool(Key, false); Debug.LogException(e);
             EditorApplication.ExitPlaymode();
             if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
+    }
+    static void ValidateSceneConfigSync(LevelConfig[] configs)
+    {
+        var managerObject = new GameObject("MichaelChang_ConfigSyncValidation");
+        var manager = managerObject.AddComponent<GameManager>();
+        var settings = new SerializedObject(manager);
+        var list = settings.FindProperty("levelConfigs");
+        list.arraySize = configs.Length;
+        for (int i = 0; i < configs.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = configs[i];
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        var template = AssetDatabase.LoadAssetAtPath<GameObject>(MichaelChangDeliveryBuilder.Root + "EchoSupport.prefab");
+        var support = UnityEngine.Object.Instantiate(template);
+        try
+        {
+            var echo = support.GetComponent<EchoPresenter>();
+            Check(echo.ActiveConfig == configs[0], "Default uses GameManager Lv1");
+            echo.previewConfig = configs[1];
+            Check(echo.ActiveConfig == configs[1] && manager.CurrentLevelConfig == configs[0], "Scene Lv2 overrides unchanged GameManager Lv1");
+            echo.previewConfig = configs[2];
+            echo.Show("sentinel"); echo.OnKeyCardPicked(); echo.OnDoorOpened();
+            Check(echo.ActiveConfig == configs[2] && echo.CurrentMessage == "sentinel", "Scene Lv3 suppresses pickup and door teaching");
+            echo.OnLockedAttempt("需要鑰匙卡");
+            Check(echo.CurrentMessage.Contains("需要鑰匙卡"), "Scene Lv3 keeps necessary locked feedback");
+            echo.previewConfig = configs[0];
+            Check(echo.ActiveConfig == configs[0], "Scene returns to Lv1");
+            echo.previewConfig = null;
+            Check(echo.ActiveConfig == manager.CurrentLevelConfig, "Clearing scene config restores GameManager");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(support); }
+        list.GetArrayElementAtIndex(0).objectReferenceValue = configs[1];
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        support = UnityEngine.Object.Instantiate(template);
+        try
+        {
+            Check(support.GetComponent<EchoPresenter>().ActiveConfig == configs[1], "Unchanged prefab preview preserves Core level selection");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(support);
+            UnityEngine.Object.DestroyImmediate(managerObject);
         }
     }
     static void Check(bool success, string label)

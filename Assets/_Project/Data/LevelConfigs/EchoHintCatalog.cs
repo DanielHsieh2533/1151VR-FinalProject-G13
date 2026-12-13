@@ -14,5 +14,5 @@ public class EchoHintCatalog : ScriptableObject
     [TextArea] public string needKeyCard = "ECHO：需要鑰匙卡。請返回走廊尋找發光的卡片，再回到艙門。";
     [TextArea] public string pickedUp = "ECHO：鑰匙卡已取得。請前往艙門，進入感應區即可開門。";
     [TextArea] public string doorOpened = "ECHO：艙門開啟中，請稍候。系統將帶你進入下一區。";
-    [TextArea] public string levelTwo = "ECHO：進入第二區。落石區 B 已啟用，通電地板會每三秒切換，請觀察後通過。";
+    [TextArea] public string levelTwo = "ECHO：進入第二區。落石區 B 已啟用，通電地板會交替通電，請觀察時機再通過。";
 }

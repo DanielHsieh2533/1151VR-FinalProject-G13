@@ -24,9 +24,26 @@ public class EchoPresenter : MonoBehaviour
     Coroutine intro;
     float clearAt;
     bool hasMessage;
-    public LevelConfig ActiveConfig => GameManager.Instance != null
-        ? GameManager.Instance.CurrentLevelConfig : previewConfig;
+    LevelConfig lastPreviewConfig;
+    bool sceneControlsConfig;
+    public LevelConfig ActiveConfig
+    {
+        get
+        {
+            // 連續走廊會在遊戲中更新 previewConfig，GameManager 的關卡可能仍停在 Lv1。
+            // 未收到場景的新設定前，仍沿用原本的 GameManager／重載關卡模式。
+            if (previewConfig != lastPreviewConfig)
+            {
+                lastPreviewConfig = previewConfig;
+                sceneControlsConfig = previewConfig != null;
+            }
+            if (sceneControlsConfig) return previewConfig;
+            return GameManager.Instance != null ? GameManager.Instance.CurrentLevelConfig : previewConfig;
+        }
+    }
     public string CurrentMessage => hintText != null ? hintText.text : "";
+
+    void Awake() { lastPreviewConfig = previewConfig; }
 
     void Start()
     {
