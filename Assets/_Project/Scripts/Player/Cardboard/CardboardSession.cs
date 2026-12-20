@@ -27,6 +27,9 @@ public class CardboardSession : MonoBehaviour
 
     static CardboardSession instance;
 
+    // 正在啟動 VR 時不要再啟動一次：連點螢幕會重複初始化 XR、重複開 QR Code 掃描畫面
+    bool enteringVr;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void CreateOnAndroid()
     {
@@ -83,7 +86,7 @@ public class CardboardSession : MonoBehaviour
     {
         if (!IsVrModeOn)
         {
-            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            if (!enteringVr && Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
                 StartCoroutine(EnterVr());
             return;
         }
@@ -108,25 +111,35 @@ public class CardboardSession : MonoBehaviour
         var manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
         if (manager == null) yield break;
 
-        yield return manager.InitializeLoader();
-
-        if (manager.activeLoader == null)
+        enteringVr = true;
+        try
         {
-            Debug.LogError("[CardboardSession] Cardboard XR 啟動失敗");
-            yield break;
+            yield return manager.InitializeLoader();
+
+            if (manager.activeLoader == null)
+            {
+                Debug.LogError("[CardboardSession] Cardboard XR 啟動失敗");
+                yield break;
+            }
+
+            manager.StartSubsystems();
+
+            if (!Api.HasDeviceParams()) Api.ScanDeviceParams();
+            else if (Api.HasNewDeviceParams()) Api.ReloadDeviceParams();
+
+            Api.Recenter();
         }
-
-        manager.StartSubsystems();
-
-        if (!Api.HasDeviceParams()) Api.ScanDeviceParams();
-        else if (Api.HasNewDeviceParams()) Api.ReloadDeviceParams();
-
-        Api.Recenter();
+        finally
+        {
+            enteringVr = false;
+        }
     }
 
     void ExitVr()
     {
-        var manager = XRGeneralSettings.Instance.Manager;
+        var manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
+        if (manager == null) return;
+
         manager.StopSubsystems();
         manager.DeinitializeLoader();
 

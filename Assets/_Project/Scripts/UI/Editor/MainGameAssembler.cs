@@ -1282,10 +1282,14 @@ public static class MainGameAssembler
 
         var controlsBody = CreateText(controlsOverlay.transform, "ControlsBody",
             "【鍵盤滑鼠】\n" +
-            "  • WASD / 方向鍵：移動　　• 滑鼠：轉動視角（Esc 放開游標）\n" +
-            "  • 空白鍵：跳躍　　　　　 • 左 Shift：奔跑\n\n" +
-            "【手把 / VR】\n" +
-            "  • 支援 PS4 手把與 Cardboard VR（按住螢幕往前走）\n\n" +
+            "  • WASD / 方向鍵：移動<pos=45%>• 滑鼠：轉動視角（Esc 放開游標）\n" +
+            "  • 空白鍵：跳躍<pos=45%>• 左 Shift：奔跑\n" +
+            "【PS4 手把】\n" +
+            "  • 左搖桿 / 十字鍵：移動<pos=45%>• 右搖桿：轉動視角\n" +
+            "  • ╳ 鍵：跳躍<pos=45%>• L1 或按下左搖桿：奔跑\n" +
+            "【Cardboard VR】\n" +
+            "  • 轉頭看；按住螢幕或推左搖桿，往看的方向走\n" +
+            "  • 右搖桿左右推：轉向 30 度<pos=45%>• OPTIONS：重新置中\n" +
             "【逃生規則】\n" +
             "  • 共有 3 顆心，被落石或通電地板打中扣 1 顆心（含 1 秒保護）\n" +
             "  • 3 顆心歸零會回到目前關卡起點重來\n" +
@@ -1293,6 +1297,10 @@ public static class MainGameAssembler
             font, 25, TextAlignmentOptions.TopLeft);
         controlsBody.color = new Color(0.94f, 0.90f, 0.82f, 1f);
         controlsBody.lineSpacing = 10f;
+        // 內容較多（含 PS4 手把與 Cardboard），放不下時自動縮小字級
+        controlsBody.enableAutoSizing = true;
+        controlsBody.fontSizeMin = 18f;
+        controlsBody.fontSizeMax = 25f;
         SetAnchors(controlsBody.rectTransform, new Vector2(0.06f, 0.18f), new Vector2(0.94f, 0.84f));
 
         Button closeControlsBtn = CreateButton(controlsOverlay.transform, "CloseControlsButton", "關閉說明", font,
@@ -1449,7 +1457,8 @@ public static class MainGameAssembler
             "軌道研究站曙光號緊急斷電協議太空站遭隕石擊中全面閃過落石與漏電地板撿起鑰匙卡打開三道艙門抵達逃生艙" +
             "開始遊戲操作規則說明離開虛擬實境應用鍵盤滑鼠方向鍵移動轉動視角放開游標空白跳躍左奔跑手把支援按住螢幕往前走" +
             "共有顆心被通打中扣含秒保護歸零會回到目前關卡起點重來依序每區發光的青色連續進入關閉逃脫成功恭喜你順利再玩一次主選單" +
-            "測試場前方閃爍砸踩";
+            "測試場前方閃爍砸踩" +
+            "╳、下先十右字察度或推搖新桿看確線置觀認路頭；";
 
         var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(MainUiFontPath);
         if (existing != null && existing.atlasPopulationMode == AtlasPopulationMode.Dynamic && existing.sourceFontFile != null)
