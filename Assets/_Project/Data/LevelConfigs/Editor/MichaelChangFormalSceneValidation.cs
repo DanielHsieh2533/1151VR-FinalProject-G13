@@ -31,7 +31,7 @@ public static class MichaelChangFormalSceneValidation
     }
     [Serializable] public class Result
     {
-        public string version = "20261214.2";
+        public string version = "20261220.1";
         public string status = "running";
         public string scene = ScenePath;
         public string method = "正式場景 Play 模式，自動定位至教學區、卡片與門；不修改或儲存正式場景。不是人工走路、死亡、手機或五人試玩驗收。";
@@ -226,6 +226,9 @@ public static class MichaelChangFormalSceneValidation
         if (sample.actualBlink <= 0 && h.blinkWhenConfigZero>0) sample.actualBlink=h.blinkWhenConfigZero;
         sample.differsFromProposal = sample.actualRock != sample.proposalRock || sample.actualFloors != sample.proposalFloors || sample.actualBlink != sample.proposalBlink;
         result.difficulty.Add(sample);
+        float[] expectedRocks = {6f, 4f, 2.5f}; int[] expectedFloors = {2, 5, 8}; float[] expectedBlinks = {0f, 3f, 2f};
+        Check("L"+(level+1)+"_proposal_values", Mathf.Approximately(sample.actualRock,expectedRocks[level]) && sample.actualFloors==expectedFloors[level] && Mathf.Approximately(sample.actualBlink,expectedBlinks[level]), sample.actualRock+"/"+sample.actualFloors+"/"+sample.actualBlink, expectedRocks[level]+"/"+expectedFloors[level]+"/"+expectedBlinks[level]);
+        Check("L"+(level+1)+"_proposal_warning", Mathf.Approximately(sample.warningSeconds,1f),sample.warningSeconds.ToString(),"1 second");
         observedTile = h.electricTiles.FirstOrDefault(t => t != null && t.IsEnabledTile); lastPower=observedTile != null && observedTile.IsPowered;
         studyEnd=Time.time+Mathf.Max(sample.actualRock*3+h.warningSeconds+.8f,sample.actualBlink*2+.8f);
         Check("L"+(level+1)+"_active_floor_count", sample.actualFloors == (h.activeElectricCountOverride>0?h.activeElectricCountOverride:c.activeElectricFloorCount), sample.actualFloors.ToString(), "scene setting");
@@ -256,7 +259,7 @@ public static class MichaelChangFormalSceneValidation
         if(sample.rockTimes.Count>=2) sample.measuredRock=(sample.rockTimes.Last()-sample.rockTimes.First())/(sample.rockTimes.Count-1);
         if(sample.blinkTimes.Count>=2) sample.measuredBlink=(sample.blinkTimes.Last()-sample.blinkTimes.First())/(sample.blinkTimes.Count-1);
         Check("L"+sample.level+"_measured_rock_interval", sample.rockTimes.Count>=2 && Mathf.Abs(sample.measuredRock-sample.actualRock)<.3f, sample.measuredRock.ToString(), sample.actualRock.ToString());
-        Check("L"+sample.level+"_measured_blink_interval", sample.actualBlink<=0 || (sample.blinkTimes.Count>=2 && Mathf.Abs(sample.measuredBlink-sample.actualBlink)<.3f), sample.measuredBlink.ToString(), sample.actualBlink.ToString());
+        Check("L"+sample.level+"_measured_blink_interval", (sample.actualBlink<=0 && sample.blinkTimes.Count==0 && observedTile != null && observedTile.IsPowered) || (sample.actualBlink>0 && sample.blinkTimes.Count>=2 && Mathf.Abs(sample.measuredBlink-sample.actualBlink)<.3f), sample.measuredBlink.ToString(), sample.actualBlink.ToString());
         bool expectZoneB=stages.stageConfigs[level].enableRockZoneB;
         Check("L"+sample.level+"_zone_b_switch", expectZoneB ? sample.zoneBRockTimes.Count>0 : sample.zoneBRockTimes.Count==0, sample.zoneBRockTimes.Count.ToString(), expectZoneB?"spawned":"no spawns");
         sample=null;
@@ -272,7 +275,7 @@ public static class MichaelChangFormalSceneValidation
         if(result.difficulty.Count==3)
         {
             var a=result.difficulty[0];var b=result.difficulty[1];var c=result.difficulty[2];
-            Check("difficulty_progression", a.actualRock>b.actualRock && b.actualRock>c.actualRock && a.actualFloors<b.actualFloors && b.actualFloors<c.actualFloors && a.actualBlink>b.actualBlink && b.actualBlink>c.actualBlink, "scene values", "three stages become harder");
+            Check("difficulty_progression", a.actualRock>b.actualRock && b.actualRock>c.actualRock && a.actualFloors<b.actualFloors && b.actualFloors<c.actualFloors && a.actualBlink==0 && b.actualBlink>c.actualBlink && c.actualBlink>0, "scene values", "three stages become harder");
         }
         result.status=result.checks.All(c => c.passed)?"passed":"completed_with_findings";
         Directory.CreateDirectory(Path.GetDirectoryName(reportPath)); File.WriteAllText(reportPath,JsonUtility.ToJson(result,true));
