@@ -1,7 +1,7 @@
 Michael Chang／張智瑜：試玩、影片與難度交接準備
 2026-12-20
 
-試玩與影片文件是準備資料；沒有真人試玩結果或成片。難度已於 12/20 恢復簡報設定，新版已通過 83 項自動檢查，真人與實機體驗仍待確認。
+試玩與影片文件是準備資料；沒有真人試玩結果；影片已有自動流程初版，尚非最終成片。難度已於 12/20 恢復簡報設定，新版已通過 83 項自動檢查，真人與實機體驗仍待確認。
 只新增本人 Data/LevelConfigs/Handoff；不更動場景、設定或其他組員模組。
 
 1. 五人試玩（以 Google 表單收集）
@@ -17,6 +17,9 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
    父資料夾 MichaelChangPlaytest.csv 是較詳細舊模板，保留備用，不必重複填寫。
 
 2. 遊戲展示影片
+   Video/MichaelChang_Demo_Draft.mp4：已錄製約 1 分 43 秒的自動流程示範初版，附遊戲音效；非真人試玩。
+   Video/README.txt：影片範圍、補錄事項與測試界線。
+   下列原拍攝規劃與 CSV 保留作正式版備用，不代表每個計畫鏡頭都已錄完。
    MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
    MichaelChangVideoShotPlan.pdf：只錄遊戲畫面的分段清單與簡單剪輯方式。
    MichaelChangVideoShots.csv：記錄實際片段；目前全部未錄、沒有填造影片檔名。
