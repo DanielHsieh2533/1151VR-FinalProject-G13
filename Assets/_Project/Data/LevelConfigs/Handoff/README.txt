@@ -17,7 +17,7 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
    父資料夾 MichaelChangPlaytest.csv 是較詳細舊模板，保留備用，不必重複填寫。
 
 2. 遊戲展示影片
-   Video/MichaelChang_Demo_Draft.mp4：已錄製約 2 分 12 秒的素材初版，已補主選單與一般輸入連續步行，附遊戲音效；尚缺真人側拍，未完成正式交件。
+   Video/MichaelChang_Demo_Draft.mp4：已錄製約 2 分 12 秒的功能／成果展示初版，已補主選單與連續步行，附遊戲音效；尚缺真人側拍，未完成正式交件。
    Video/README.txt：影片範圍、補錄事項與測試界線。
    下列原拍攝規劃與 CSV 保留作正式版備用，不代表每個計畫鏡頭都已錄完。
    MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
