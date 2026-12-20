@@ -1006,9 +1006,9 @@ public static class MainGameAssembler
         ctrl.dropHeight = 9.0f;
         ctrl.corridorCenterX = centerX;
         ctrl.electricFloorY = 0.11f;
-        // 保持 8 塊地板整齊並排、無縫貼齊；開局由難度參數隨機抽取 4/6/8 塊通電
+        // 保持 8 塊地板整齊並排、無縫貼齊；所有難度覆寫歸零，完全以張智瑜的 Lv1/2/3_Config.asset 原提案基準為準！
         ctrl.randomizeElectricPositions = false;
-        ctrl.blinkWhenConfigZero = 2.2f;
+        ctrl.blinkWhenConfigZero = 0f;
         ctrl.stageKeyCard = stageKeyCard;
         ctrl.keyCardMinZ = cardMinZ + zOffset;
         ctrl.keyCardMaxZ = cardMaxZ + zOffset;
@@ -1017,50 +1017,20 @@ public static class MainGameAssembler
         ctrl.randomizeKeyCardPosition = true;
         ctrl.rockSpawningActive = startActive;
 
-        // 依關卡設定三段遞增難度（不動組員 Config 原檔，純由 StageHazardController 覆寫調校）
-        if (layoutVariant == 0)
-        {
-            // Lv1 教學關：有威脅但好上手
-            ctrl.rockIntervalOverride = 2.0f;
-            ctrl.rocksPerWave = 1;
-            ctrl.warningSeconds = 0.85f;
-            ctrl.fallGravityScale = 1.35f;
-            ctrl.initialRockDownSpeed = 5.5f;
-            ctrl.aimAtPlayerChance = 0.45f;
-            ctrl.leadPredictionSeconds = 0.50f;
-            ctrl.activeElectricCountOverride = 4;
-            ctrl.blinkIntervalOverride = 2.2f;
-            ctrl.rowWaveBlink = false;
-        }
-        else if (layoutVariant == 1)
-        {
-            // Lv2 進階關：雙區 1.35s 預判高速落石 + 6 塊整排波浪閃電（1.5s）
-            ctrl.rockIntervalOverride = 1.35f;
-            ctrl.rocksPerWave = 1;
-            ctrl.warningSeconds = 0.65f;
-            ctrl.fallGravityScale = 1.85f;
-            ctrl.initialRockDownSpeed = 9.0f;
-            ctrl.aimAtPlayerChance = 0.65f;
-            ctrl.leadPredictionSeconds = 0.55f;
-            ctrl.activeElectricCountOverride = 6;
-            ctrl.blinkIntervalOverride = 1.5f;
-            ctrl.rowWaveBlink = true;
-        }
-        else
-        {
-            // Lv3 挑戰關（微調至刺激但公平可過）：雙區 1.25s 高速隕石 + 8 塊全開 1.35s 整排波浪閃電
-            ctrl.rockIntervalOverride = 1.25f;
-            ctrl.rocksPerWave = 1;
-            ctrl.burstStaggerSeconds = 0.40f;
-            ctrl.warningSeconds = 0.62f;
-            ctrl.fallGravityScale = 2.0f;
-            ctrl.initialRockDownSpeed = 10.5f;
-            ctrl.aimAtPlayerChance = 0.65f;
-            ctrl.leadPredictionSeconds = 0.50f;
-            ctrl.activeElectricCountOverride = 8;
-            ctrl.blinkIntervalOverride = 1.35f;
-            ctrl.rowWaveBlink = true;
-        }
+        // 採用原提案基準數值（覆寫皆為 0 → 直接讀取 Lv1/Lv2/Lv3_Config.asset，後續只需統一改 Config 即可同步生效）：
+        // Lv1: 落石 6s / B區關 / 地板 2 塊 / 不閃 / 紅圈 1s
+        // Lv2: 落石 4s / B區開 / 地板 5 塊 / 3s 閃 / 紅圈 1s
+        // Lv3: 落石 2.5s / B區開 / 地板 8 塊 / 2s 閃 / 紅圈 1s
+        ctrl.rockIntervalOverride = 0f;
+        ctrl.rocksPerWave = 1;
+        ctrl.warningSeconds = 1.0f;
+        ctrl.fallGravityScale = 1.0f;
+        ctrl.initialRockDownSpeed = 0f;
+        ctrl.aimAtPlayerChance = 0f;
+        ctrl.leadPredictionSeconds = 0f;
+        ctrl.activeElectricCountOverride = 0;
+        ctrl.blinkIntervalOverride = 0f;
+        ctrl.rowWaveBlink = false;
 
         // 落石區 A（寬度 3.2m，讓直徑 3.5m 的巨石與 3.4m 紅圈完全落在寬 6.9m 走廊內不穿牆）
         var zoneAGo = new GameObject("RockZoneA", typeof(BoxCollider));

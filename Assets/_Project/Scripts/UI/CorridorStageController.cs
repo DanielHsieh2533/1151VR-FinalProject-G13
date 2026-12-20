@@ -24,8 +24,12 @@ public class CorridorStageController : MonoBehaviour
 
     public int CurrentStageIndex { get; private set; } = 0;
 
+    bool isResultOpen;
+    float resultInputReadyTime;
+
     void Start()
     {
+        isResultOpen = false;
         if (resultPanel != null)
             resultPanel.SetActive(false);
 
@@ -33,6 +37,24 @@ public class CorridorStageController : MonoBehaviour
             echoPresenter.soundSource.volume = echoSfxVolume;
 
         ApplyStage(0, showTransitionHint: false);
+    }
+
+    void Update()
+    {
+        // VR 模式下通關結算畫面（無滑鼠游標）：按手把 ✕ 或 Cardboard 鍵「再玩一次」，按 ○「返回主選單」
+        if (!isResultOpen || !VrStereoCanvasAdapter.IsVrStereoActive) return;
+        if (Time.unscaledTime < resultInputReadyTime) return;
+
+        if (VrStereoCanvasAdapter.WasVrConfirmPressed())
+        {
+            isResultOpen = false;
+            GameManager.Instance?.StartNewGame();
+        }
+        else if (VrStereoCanvasAdapter.WasVrCancelPressed())
+        {
+            isResultOpen = false;
+            GameManager.Instance?.ReturnToMainMenu();
+        }
     }
 
     public void EnterStage2()
@@ -59,6 +81,9 @@ public class CorridorStageController : MonoBehaviour
 
         if (resultPanel != null)
             resultPanel.SetActive(true);
+
+        isResultOpen = true;
+        resultInputReadyTime = Time.unscaledTime + 0.8f;
 
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;

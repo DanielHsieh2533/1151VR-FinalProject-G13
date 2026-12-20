@@ -19,12 +19,14 @@ public class MainMenuUI : MonoBehaviour
 
     Quaternion baseCamRotation;
     bool hasBaseRotation;
+    float vrInputReadyTime;
 
     void Start()
     {
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        vrInputReadyTime = Time.unscaledTime + 0.8f;
 
         if (controlsPanel != null)
             controlsPanel.SetActive(false);
@@ -38,7 +40,34 @@ public class MainMenuUI : MonoBehaviour
 
     void Update()
     {
+        bool vrActive = VrStereoCanvasAdapter.IsVrStereoActive;
+
+        // VR 模式下提供手把 ✕／Cardboard 按鍵快速開始遊戲，△ 切換操作說明，○ 關閉說明
+        if (vrActive && Time.unscaledTime >= vrInputReadyTime)
+        {
+            if (VrStereoCanvasAdapter.WasVrInfoTogglePressed())
+            {
+                ToggleControlsPanel();
+            }
+            else if (controlsPanel != null && controlsPanel.activeSelf)
+            {
+                if (VrStereoCanvasAdapter.WasVrConfirmPressed() || VrStereoCanvasAdapter.WasVrCancelPressed())
+                    CloseControlsPanel();
+            }
+            else if (VrStereoCanvasAdapter.WasVrConfirmPressed())
+            {
+                GameManager.Instance?.StartNewGame();
+                return;
+            }
+        }
+
+        // VR 模式下暫停鏡頭自動呼吸擺動，避免頭盔內無預警晃動造成暈眩
         if (!hasBaseRotation || menuCamera == null) return;
+        if (vrActive)
+        {
+            menuCamera.localRotation = baseCamRotation;
+            return;
+        }
         if (Mathf.Approximately(swayAngleX, 0f) && Mathf.Approximately(swayAngleY, 0f)) return;
 
         float t = Time.unscaledTime * swaySpeed;

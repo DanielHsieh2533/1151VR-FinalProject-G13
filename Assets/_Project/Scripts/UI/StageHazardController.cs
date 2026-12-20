@@ -57,7 +57,7 @@ public class StageHazardController : MonoBehaviour
     public float electricFloorY = 0.11f;
     public bool randomizeElectricPositions = false;
     [Tooltip("當 LevelConfig.electricFloorBlinkInterval <= 0 時改用的閃爍間隔（秒）。設 0 代表不閃、持續亮著。")]
-    public float blinkWhenConfigZero = 4.0f;
+    public float blinkWhenConfigZero = 0f;
 
     [Header("鑰匙卡後半段隨機範圍")]
     public KeyCard stageKeyCard;
