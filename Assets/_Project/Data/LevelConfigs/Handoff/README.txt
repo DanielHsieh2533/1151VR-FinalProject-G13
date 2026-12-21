@@ -18,8 +18,8 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
 
 2. 遊戲影片（兩支分開保留）
    拍攝範圍統一為遊戲第一人稱畫面與遊戲介面，不需要真人出鏡、旁人側拍或雙視角。
-   Video/MichaelChang_Demo_Draft.mp4：約 2 分 59 秒的功能／成果展示，包含主選單、提示、障礙、音效、死亡後當關重試及結算。
-   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 49 秒的三關遊玩到通關片段，包含第三關受傷後重新嘗試。
+   Video/MichaelChang_Demo_Draft.mp4：約 2 分 49 秒的功能／成果展示，包含主選單、提示、障礙、音效、死亡後當關重試及結算。
+   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 54 秒的三關遊玩到通關片段，包含受傷後重新嘗試。
    Video/README.txt：兩支影片的內容及期末報告使用安排。
    MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
    MichaelChangVideoShotPlan.pdf：第一人稱畫面的拍攝與交接說明。
@@ -34,3 +34,6 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
 來源：原小組提案第 2、4–5、9、18–20、22 頁；本週分工第 3 頁；
 2026-12-14 舊版正式場景驗證（0b6d6c7）；12/20 新版正式場景驗證 83 項通過（驗證工具 20261220.1），場景原檔未改寫。
 使用 PDF 與 CSV 作交接，不把本機草稿、日誌、素材備份全部上傳。
+
+本次補錄：兩支影片的開門片段均改為門前停步，等艙門動畫完成後再繼續前進；拾卡本身不會直接換關。
+場景原有換關標示約 0.7 秒、門動畫約 1.1 秒的時序仍待陳永威確認；本次未修改場景、碰撞、血量或換關規則。
