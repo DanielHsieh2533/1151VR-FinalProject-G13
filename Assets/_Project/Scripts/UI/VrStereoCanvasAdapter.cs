@@ -17,6 +17,8 @@ using Google.XR.Cardboard;
 /// - 進入 VR 雙眼模式（XRSettings.isDeviceActive 或 Camera.stereoEnabled）：
 ///   自動把場景中所有 Overlay Canvas（MainMenuCanvas、GameHUD、EchoCanvas）轉成 World Space，
 ///   貼合在主相機正前方安全視野內（雙眼完全同步顯示，不裁切角落愛心與字幕，靠近牆面自動拉近避免穿牆）。
+/// - 有可點按鈕的 Canvas（主選單、通關結算畫面）：改為「固定在空間中」不跟著頭轉，
+///   玩家轉頭讓 VrGazePointer 的準心對準按鈕即可選取（純 HUD 仍跟著頭）。
 /// - 離開 VR 模式時自動還原回原本的 Screen Space - Overlay。
 ///
 /// 使用 RuntimeInitializeOnLoadMethod 自動啟動，不需修改任何組員腳本或 Prefab（含 EchoSupport）。
@@ -30,6 +32,9 @@ public class VrStereoCanvasAdapter : MonoBehaviour
     const float ReferenceWidth = 1920f;
     const float ReferenceHeight = 1080f;
     const float DepthStepPerCanvas = 0.004f;
+    const float AnchoredMenuFillScale = 0.9f;     // 固定在空間的選單略縮小，轉頭不用轉太大角度就能看到每個按鈕
+    const float ReanchorAngle = 65f;              // 玩家把頭轉離選單超過這個角度…
+    const float ReanchorDelay = 1.2f;             // …持續這麼久，選單就移回玩家正前方
 
     static VrStereoCanvasAdapter instance;
 
@@ -44,7 +49,7 @@ public class VrStereoCanvasAdapter : MonoBehaviour
         }
     }
 
-    /// <summary>VR 模式下是否按下「確認／開始」鍵（PS4 手把 ✕ 或 Cardboard 按鈕／螢幕點擊）。</summary>
+    /// <summary>VR 模式下是否按下「確認」鍵（PS4 手把 ✕ 或 Cardboard 按鈕／螢幕點擊）。由 VrGazePointer 用來點選準心對準的按鈕。</summary>
     public static bool WasVrConfirmPressed()
     {
         if (!IsVrStereoActive) return false;
@@ -98,6 +103,13 @@ public class VrStereoCanvasAdapter : MonoBehaviour
         public Vector2 originalAnchorMax;
         public Vector2 originalAnchoredPos;
         public bool isConverted;
+
+        public Selectable[] selectables;
+        public bool isAnchored;
+        public Vector3 anchorPosition;
+        public Quaternion anchorRotation;
+        public float anchorScale;
+        public float offAxisSince = -1f;
     }
 
     readonly List<TrackedCanvas> tracked = new List<TrackedCanvas>();
@@ -112,6 +124,22 @@ public class VrStereoCanvasAdapter : MonoBehaviour
         var go = new GameObject("[VrStereoCanvasAdapter]");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<VrStereoCanvasAdapter>();
+        go.AddComponent<VrGazePointer>();
+    }
+
+    /// <summary>
+    /// 取得目前 VR 模式下「固定在空間、有可點按鈕」的 Canvas（供 VrGazePointer 做視線選取）。
+    /// </summary>
+    public static void GetInteractiveCanvases(List<Canvas> results)
+    {
+        results.Clear();
+        if (instance == null) return;
+
+        foreach (var item in instance.tracked)
+        {
+            if (item.canvas != null && item.isConverted && item.isAnchored && item.canvas.isActiveAndEnabled)
+                results.Add(item.canvas);
+        }
     }
 
     void OnEnable()
@@ -209,11 +237,13 @@ public class VrStereoCanvasAdapter : MonoBehaviour
 
     void ScanCanvases()
     {
-        // 清理已銷毀的參考
+        // 清理已銷毀的參考，並更新每個 Canvas 底下的按鈕清單（按鈕可能是之後才生成的）
         for (int i = tracked.Count - 1; i >= 0; i--)
         {
             if (tracked[i].canvas == null)
                 tracked.RemoveAt(i);
+            else
+                tracked[i].selectables = tracked[i].canvas.GetComponentsInChildren<Selectable>(true);
         }
 
         Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -250,7 +280,8 @@ public class VrStereoCanvasAdapter : MonoBehaviour
                 originalAnchorMin = rt.anchorMin,
                 originalAnchorMax = rt.anchorMax,
                 originalAnchoredPos = rt.anchoredPosition,
-                isConverted = false
+                isConverted = false,
+                selectables = c.GetComponentsInChildren<Selectable>(true)
             });
         }
 
@@ -303,6 +334,72 @@ public class VrStereoCanvasAdapter : MonoBehaviour
             item.rect.localRotation = item.originalLocalRot;
             item.rect.localScale = item.originalLocalScale;
             item.isConverted = false;
+            item.isAnchored = false;
+        }
+    }
+
+    /// <summary>Canvas 底下是否有「目前看得到、可以點」的按鈕（主選單、結算畫面開啟時）。</summary>
+    static bool HasActiveSelectable(TrackedCanvas item)
+    {
+        if (item.selectables == null || !item.canvas.isActiveAndEnabled) return false;
+
+        foreach (Selectable s in item.selectables)
+        {
+            if (s != null && s.isActiveAndEnabled && s.IsInteractable())
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>把選單固定在玩家「此刻」正前方的空間中（之後轉頭選單不動，準心才能移到不同按鈕上）。</summary>
+    void AnchorInFront(TrackedCanvas item, Camera cam, int convertedIndex)
+    {
+        Transform camT = cam.transform;
+        float dist = Mathf.Max(MinHudDistance, ComputeSafeDistance(cam) - convertedIndex * DepthStepPerCanvas);
+        ComputeSafeEyeBox(cam, dist, out float safeW, out float safeH);
+
+        item.anchorScale = Mathf.Min(safeH / ReferenceHeight, safeW / ReferenceWidth) * AnchoredMenuFillScale;
+        item.anchorPosition = camT.position + camT.forward * dist;
+        item.anchorRotation = Quaternion.LookRotation(camT.forward, camT.up);
+        item.isAnchored = true;
+        item.offAxisSince = -1f;
+    }
+
+    void UpdateAnchoredPose(TrackedCanvas item, Camera cam, int convertedIndex)
+    {
+        Transform camT = cam.transform;
+
+        // 玩家轉頭離開選單太久（例如回頭看走廊），自動把選單搬回正前方，避免找不到選單
+        Vector3 toMenu = item.anchorPosition - camT.position;
+        if (toMenu.sqrMagnitude > 1e-6f && Vector3.Angle(camT.forward, toMenu) > ReanchorAngle)
+        {
+            if (item.offAxisSince < 0f) item.offAxisSince = Time.unscaledTime;
+            else if (Time.unscaledTime - item.offAxisSince > ReanchorDelay) AnchorInFront(item, cam, convertedIndex);
+        }
+        else
+        {
+            item.offAxisSince = -1f;
+        }
+
+        item.rect.SetPositionAndRotation(item.anchorPosition, item.anchorRotation);
+        ApplyWorldScale(item, item.anchorScale);
+    }
+
+    static void ApplyWorldScale(TrackedCanvas item, float scale)
+    {
+        // 抵銷父物件縮放（例如 EchoCanvas 掛在 EchoSupport 下），確保世界縮放精準一致
+        Transform parent = item.rect.parent;
+        if (parent != null)
+        {
+            Vector3 ps = parent.lossyScale;
+            item.rect.localScale = new Vector3(
+                Mathf.Abs(ps.x) > 1e-4f ? scale / ps.x : scale,
+                Mathf.Abs(ps.y) > 1e-4f ? scale / ps.y : scale,
+                Mathf.Abs(ps.z) > 1e-4f ? scale / ps.z : scale);
+        }
+        else
+        {
+            item.rect.localScale = Vector3.one * scale;
         }
     }
 
@@ -337,27 +434,23 @@ public class VrStereoCanvasAdapter : MonoBehaviour
             if (item.canvas.worldCamera != cam)
                 item.canvas.worldCamera = cam;
 
+            // 有可點按鈕的選單：固定在空間中，讓視線準心可以對準不同按鈕
+            if (HasActiveSelectable(item))
+            {
+                if (!item.isAnchored) AnchorInFront(item, cam, convertedIndex);
+                UpdateAnchoredPose(item, cam, convertedIndex);
+                convertedIndex++;
+                continue;
+            }
+            item.isAnchored = false;
+
             // sortingOrder 越高放越前面（距離微縮 4mm），避免 GameHUD 與 EchoCanvas 重疊閃爍
             float dist = Mathf.Max(MinHudDistance * 0.85f, smoothedDistance - convertedIndex * DepthStepPerCanvas);
             float scale = baseScale * (dist / Mathf.Max(0.05f, smoothedDistance));
 
             item.rect.position = camT.position + camT.forward * dist;
             item.rect.rotation = camT.rotation;
-
-            // 抵銷父物件縮放（例如 EchoCanvas 掛在 EchoSupport 下），確保世界縮放精準一致
-            Transform parent = item.rect.parent;
-            if (parent != null)
-            {
-                Vector3 ps = parent.lossyScale;
-                item.rect.localScale = new Vector3(
-                    Mathf.Abs(ps.x) > 1e-4f ? scale / ps.x : scale,
-                    Mathf.Abs(ps.y) > 1e-4f ? scale / ps.y : scale,
-                    Mathf.Abs(ps.z) > 1e-4f ? scale / ps.z : scale);
-            }
-            else
-            {
-                item.rect.localScale = Vector3.one * scale;
-            }
+            ApplyWorldScale(item, scale);
             convertedIndex++;
         }
     }
