@@ -1,7 +1,7 @@
 Michael Chang／張智瑜：試玩、影片與難度交接準備
 2026-12-20
 
-試玩與影片文件是準備資料；沒有真人試玩結果；影片已有自動流程初版，尚非最終成片。難度已於 12/20 恢復簡報設定，新版已通過 83 項自動檢查，真人與實機體驗仍待確認。
+試玩與影片文件是準備資料；沒有真人試玩結果；已有成果展示及第一人稱遊玩兩支影片，供組員確認。難度已於 12/20 恢復簡報設定，新版已通過 83 項自動檢查，真人與實機體驗仍待確認。
 只新增本人 Data/LevelConfigs/Handoff；不更動場景、設定或其他組員模組。
 
 1. 五人試玩（以 Google 表單收集）
@@ -16,16 +16,16 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
    MichaelChangPlaytestSummary.csv 為每人一列的彙整備用表，P01–P05 尚未填入實際結果。
    父資料夾 MichaelChangPlaytest.csv 是較詳細舊模板，保留備用，不必重複填寫。
 
-2. 遊戲展示影片
-   Video/MichaelChang_Demo_Draft.mp4：已錄製約 2 分 12 秒的功能／成果展示初版，已補主選單與連續步行，附遊戲音效；尚缺真人側拍，未完成正式交件。
-   Video/README.txt：影片範圍、補錄事項與測試界線。
-   下列原拍攝規劃與 CSV 保留作正式版備用，不代表每個計畫鏡頭都已錄完。
+2. 遊戲影片（兩支分開保留）
+   拍攝範圍統一為遊戲第一人稱畫面與遊戲介面，不需要真人出鏡、旁人側拍或雙視角。
+   Video/MichaelChang_Demo_Draft.mp4：約 2 分 12 秒的功能／成果展示，包含主選單、提示、障礙、音效及結算。
+   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 49 秒的三關遊玩到通關片段，包含第三關受傷後重新嘗試。
+   Video/README.txt：兩支影片的內容及期末報告使用安排。
    MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
-   MichaelChangVideoShotPlan.pdf：只錄遊戲畫面的分段清單與簡單剪輯方式。
-   MichaelChangVideoShots.csv：記錄實際片段；目前全部未錄、沒有填造影片檔名。
-   老師已明確要求真人操作側拍＋同次遊戲第一人稱畫面；舊版「不需真人出鏡」規劃作廢。旁白仍為選用。
-   約兩分鐘是補充建議，不是老師指定長度；錄影工具仍要先試錄。
-   自動定位／測試片段須標示，不當作自然步行或五人真人試玩。
+   MichaelChangVideoShotPlan.pdf：第一人稱畫面的拍攝與交接說明。
+   MichaelChangVideoShots.csv：鏡頭素材對照，依實際影片記錄。
+   保留遊戲音效，字幕簡短即可；旁白選用。兩支影片都不代表五人試玩及手機／VR 驗收已完成。
+   最終期末報告可放影片截圖、連結或 QR Code；目前尚未編入報告。
 
 3. 難度確認
    MichaelChangDifficultyReview.pdf：12/20 已恢復簡報設定、目前實測結果、測試界線與舊版歷史對照。
