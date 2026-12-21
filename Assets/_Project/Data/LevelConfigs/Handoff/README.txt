@@ -1,41 +1,30 @@
-Michael Chang／張智瑜：試玩、影片與難度交接準備
-2026-12-20
+張智瑜負責項目：影片、難度與回饋交付
+2026-12-21
 
-試玩與影片文件是準備資料；沒有真人試玩結果；已有成果展示及第一人稱遊玩兩支影片，供組員確認。難度已於 12/20 恢復簡報設定，新版已通過 83 項自動檢查，真人與實機體驗仍待確認。
-只新增本人 Data/LevelConfigs/Handoff；不更動場景、設定或其他組員模組。
+1. 影片
+   兩片已更新為正常步行、觀察及避障的遊戲畫面，不貼牆反覆轉向。
+   成果展示 3:18，含再玩一次、快速第二輪與返回主選單；完整通關 1:14，成功結算後結束。
+   只留遊戲音效與下方功能字幕，上台由張智瑜現場說明，不配旁白。
+   拍攝及播放說明：MichaelChangVideoShotPlan.pdf；詳見 Video/README.txt。
+   舊檔 MichaelChangVideoNarration.pdf 為先前備用旁白稿，本次不採用；個人期末講稿不上傳 GitHub。
 
-1. 五人試玩（以 Google 表單收集）
-   填答連結：https://docs.google.com/forms/d/e/1FAIpQLSfnXg2vH8lGKAz7ctjMP_2O7HK1tw9D0VAN1xCcuP7x0LwFlA/viewform?usp=publish-editor
-   主持人先記錄日期、遊戲版本與操作方式，讓同一批五位同學使用相同版本。
-   同學實際玩過後，各填一份相同的六題問卷；未玩到的關卡選「未玩」。
-   以勾選為主，卡關原因及改善建議選填一句即可，不要求計時、扣血統計或長篇心得。
-   不收姓名或電子郵件，不要求 Google 帳號登入，回覆摘要不公開。
-   表單已發布不代表五人試玩已完成；實際回覆由本人在 Google 表單整理。
-   個別原始回答留在表單，不上傳公開 GitHub；收齊後再整理匿名結果摘要。
-   MichaelChangPlaytestGuide.pdf 是主持流程與紙本備用問卷。
-   MichaelChangPlaytestSummary.csv 為每人一列的彙整備用表，P01–P05 尚未填入實際結果。
-   父資料夾 MichaelChangPlaytest.csv 是較詳細舊模板，保留備用，不必重複填寫。
+2. 五份試玩回饋
+   MichaelChangPlaytestResults.pdf：已核對表單 5 份回覆。5 份皆填通關、提示清楚、音效正常；兩個選填題皆未作答。
+   第一關容易上手符合教學目的；第二、三關多數適中，維持簡報數值。
+   未收遊戲版本、裝置與操作方式，不能代替手機／VR 實機驗收。原始個別回答不公開。
+   原先 CSV 及紙本問卷保留為補充試玩備用，本次以匿名統計 PDF 為準，不補造個別答案。
+   填答連結：https://docs.google.com/forms/d/e/1FAIpQLSfnXg2vH8lGKAz7ctjMP_2O7HK1tw9D0VAN1xCcuP7x0LwFlA/viewform
 
-2. 遊戲影片（兩支分開保留）
-   拍攝範圍統一為遊戲第一人稱畫面與遊戲介面，不需要真人出鏡、旁人側拍或雙視角。
-   Video/MichaelChang_Demo_Draft.mp4：約 1 分 46 秒的功能／成果展示，包含主選單、提示、障礙、音效、死亡後當關重試及結算。
-   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 54 秒的三關遊玩到通關片段，包含受傷後重新嘗試。
-   Video/README.txt：兩支影片的內容及期末報告使用安排。
-   MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
-   MichaelChangVideoShotPlan.pdf：第一人稱畫面的拍攝與交接說明。
-   MichaelChangVideoShots.csv：鏡頭素材對照，依實際影片記錄。
-   保留遊戲音效，字幕簡短即可；旁白選用。兩支影片都不代表五人試玩及手機／VR 驗收已完成。
-   最終期末報告可放影片截圖、連結或 QR Code；目前尚未編入報告。
+3. 難度
+   MichaelChangDifficultyReview.pdf：Lv1 落石 6 秒／地板 2 塊／不閃；Lv2 4 秒／5 塊／3 秒；Lv3 2.5 秒／8 塊／2 秒。
+   12/20 正式場景 83 項檢查通過；五份回饋不構成提高教學關難度的理由。
 
-3. 難度確認
-   MichaelChangDifficultyReview.pdf：12/20 已恢復簡報設定、目前實測結果、測試界線與舊版歷史對照。
-   陳永威已上傳場景調整；已核對 main cc09604 與提交 963acf6。新版已執行正式場景 Play 模式，83 項全過；本人只調整驗證工具及交接文件。
+4. 期末簡報
+   https://docs.google.com/presentation/d/13sHxPPfMR9FpVcA2Efvc77ya1HJ-2L0oqwethgsMSSs/edit
+   只更新本人第 2 頁影片展示、第 7 頁關卡設計與講者備註。第 7 頁原訂六項完成度 100%，實機驗收另計。
+   影片資料夾「G13 期末影片」：https://drive.google.com/drive/folders/1C41HNZOMuEIJjawceO9Fl23WYtZv37zp
+   使用者已授權知道連結的人可觀看，沒有開放編輯權。
 
-來源：原小組提案第 2、4–5、9、18–20、22 頁；本週分工第 3 頁；
-2026-12-14 舊版正式場景驗證（0b6d6c7）；12/20 新版正式場景驗證 83 項通過（驗證工具 20261220.1），場景原檔未改寫。
-使用 PDF 與 CSV 作交接，不把本機草稿、日誌、素材備份全部上傳。
-
-本次補錄：兩支影片的開門片段均改為門前停步，等艙門動畫完成後再繼續前進；拾卡本身不會直接換關。
-場景原有換關標示約 0.7 秒、門動畫約 1.1 秒的時序仍待陳永威確認；本次未修改場景、碰撞、血量或換關規則。
-
-展示節奏更新：開頭走路只保留短銜接，功能附近停留並用下方字幕介紹；刪除重複直走回顧。三道門仍等動畫完成後才繼續前進，獨立三關遊玩片維持原樣。
+5. 交付範圍
+   只更新本人 Handoff 影片與文件，沒有改寫 00_MainMenu、01_Game、玩家、障礙或組員程式。
+   本輪沒有因缺少同學檔案而無法交付的項目；實機問題依畫面找陳永威、VR 設定找謝竣宇協作。
