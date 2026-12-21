@@ -41,16 +41,13 @@ public class CorridorStageController : MonoBehaviour
 
     void Update()
     {
-        // VR 模式下通關結算畫面（無滑鼠游標）：按手把 ✕ 或 Cardboard 鍵「再玩一次」，按 ○「返回主選單」
+        // VR 模式下通關結算畫面：用視線準心對準「再玩一次／返回主選單」按鈕，
+        // 再按 Cardboard 鍵／手把 ✕ 或持續注視來選取（由 VrGazePointer 處理）；
+        // 另保留手把 ○ 快捷鍵直接「返回主選單」
         if (!isResultOpen || !VrStereoCanvasAdapter.IsVrStereoActive) return;
         if (Time.unscaledTime < resultInputReadyTime) return;
 
-        if (VrStereoCanvasAdapter.WasVrConfirmPressed())
-        {
-            isResultOpen = false;
-            GameManager.Instance?.StartNewGame();
-        }
-        else if (VrStereoCanvasAdapter.WasVrCancelPressed())
+        if (VrStereoCanvasAdapter.WasVrCancelPressed())
         {
             isResultOpen = false;
             GameManager.Instance?.ReturnToMainMenu();
