@@ -1,10 +1,7 @@
-﻿段落,建議時間,畫面,操作重點,狀態,實際影片檔名,備註
-S01,依連續錄影實際出現時間,主選單／片名,顯示遊戲名稱，開始遊戲。只錄遊戲視窗。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S02,依連續錄影實際出現時間,故事與 ECHO 開場,保留開場提示，讓字幕有時間讀完，再開始移動。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S03,依連續錄影實際出現時間,第一關教學與危險,錄紅圈、落石和地板提示。保留能看清楚的關鍵畫面。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S04,依連續錄影實際出現時間,缺卡、拾卡、開門,依實際操作錄需要卡片的回饋、拾卡與開門；保留遊戲音效。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S05,依連續錄影實際出現時間,第二關,展示較密集的障礙與新區提示，不在字幕寫死未確認的秒數。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S06,依連續錄影實際出現時間,第三關,展示教學減少、玩家靠前面學到的規則繼續前進。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S07,依連續錄影實際出現時間,第三道門與結算,錄抵達逃生艙、結算畫面；若流程失敗先記問題，不假造通關。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S08,依連續錄影實際出現時間,個人貢獻與結尾,列張智瑜／Michael Chang：故事、提示、音效、難度資料；註明測試狀態。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4；Video/MichaelChang_FirstPerson_Playthrough.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
-S09,依連續錄影實際出現時間,生命歸零與當關重試,保留第三關受傷、重試與通關；字幕說明不用重玩前面的關卡。,影片素材已備妥，待組員確認,Video/MichaelChang_Demo_Draft.mp4,功能對照用途；影片不中途剪接，陷阱前實際停留，等門全開後再前進。
+﻿段落,影片時間,畫面,說明,狀態
+S01,00:00-00:13,主選單、操作說明,連續錄影開始,已錄
+S02,00:13-00:47,Lv1,紅圈、地板、卡片、等門,已錄
+S03,00:47-01:40,Lv2,正常步行、觀察斷電時機,已錄
+S04,01:40-02:32,Lv3、首次成功,障礙增多、死亡當關重試,已錄
+S05,02:32-03:18,再玩一次及回主選單,第二輪加快操作節奏，全程未剪接,已錄
+S06,完整通關 01:14,主選單至成功,正常步行，成功後結束,已錄
