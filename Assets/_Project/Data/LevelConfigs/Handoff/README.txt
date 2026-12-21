@@ -18,7 +18,7 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
 
 2. 遊戲影片（兩支分開保留）
    拍攝範圍統一為遊戲第一人稱畫面與遊戲介面，不需要真人出鏡、旁人側拍或雙視角。
-   Video/MichaelChang_Demo_Draft.mp4：約 2 分 12 秒的功能／成果展示，包含主選單、提示、障礙、音效及結算。
+   Video/MichaelChang_Demo_Draft.mp4：約 2 分 59 秒的功能／成果展示，包含主選單、提示、障礙、音效、死亡後當關重試及結算。
    Video/MichaelChang_FirstPerson_Playthrough.mp4：約 49 秒的三關遊玩到通關片段，包含第三關受傷後重新嘗試。
    Video/README.txt：兩支影片的內容及期末報告使用安排。
    MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
