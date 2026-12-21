@@ -17,15 +17,14 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
    父資料夾 MichaelChangPlaytest.csv 是較詳細舊模板，保留備用，不必重複填寫。
 
 2. 遊戲影片（兩支分開保留）
-   拍攝範圍統一為遊戲第一人稱畫面與遊戲介面，不需要真人出鏡、旁人側拍或雙視角。
-   Video/MichaelChang_Demo_Draft.mp4：約 1 分 46 秒的功能／成果展示，包含主選單、提示、障礙、音效、死亡後當關重試及結算。
-   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 54 秒的三關遊玩到通關片段，包含受傷後重新嘗試。
-   Video/README.txt：兩支影片的內容及期末報告使用安排。
-   MichaelChangVideoNarration.pdf：選用旁白，與拍攝設計分開。
-   MichaelChangVideoShotPlan.pdf：第一人稱畫面的拍攝與交接說明。
-   MichaelChangVideoShots.csv：鏡頭素材對照，依實際影片記錄。
-   保留遊戲音效，字幕簡短即可；旁白選用。兩支影片都不代表五人試玩及手機／VR 驗收已完成。
-   最終期末報告可放影片截圖、連結或 QR Code；目前尚未編入報告。
+   Video/MichaelChang_Demo_Draft.mp4：約 3 分 41 秒的連續成果展示，各關陷阱前實際停留觀察，卡片與開門提示保留。
+   Video/MichaelChang_FirstPerson_Playthrough.mp4：約 54 秒的單次三關完整遊玩，保留受傷與重試。
+   兩支都從主選單錄到通關，中間不跳接、不定格、不插入別次錄影；只在下方加放大且稍上移的功能字幕。
+   只呈現遊戲第一人稱畫面，不需真人側拍；三道門皆停步等門板全開再前進。
+   Video/README.txt：兩支影片的內容及報告用途。
+   MichaelChangVideoShotPlan.pdf：連續錄影說明；MichaelChangVideoNarration.pdf：選用旁白。
+   MichaelChangVideoShots.csv 為功能對照，不代表影片中間剪接。
+   五人問卷與手機／VR 驗收另計；場景換關標示時序未在本次修改。
 
 3. 難度確認
    MichaelChangDifficultyReview.pdf：12/20 已恢復簡報設定、目前實測結果、測試界線與舊版歷史對照。
@@ -34,8 +33,3 @@ Michael Chang／張智瑜：試玩、影片與難度交接準備
 來源：原小組提案第 2、4–5、9、18–20、22 頁；本週分工第 3 頁；
 2026-12-14 舊版正式場景驗證（0b6d6c7）；12/20 新版正式場景驗證 83 項通過（驗證工具 20261220.1），場景原檔未改寫。
 使用 PDF 與 CSV 作交接，不把本機草稿、日誌、素材備份全部上傳。
-
-本次補錄：兩支影片的開門片段均改為門前停步，等艙門動畫完成後再繼續前進；拾卡本身不會直接換關。
-場景原有換關標示約 0.7 秒、門動畫約 1.1 秒的時序仍待陳永威確認；本次未修改場景、碰撞、血量或換關規則。
-
-展示節奏更新：開頭走路只保留短銜接，功能附近停留並用下方字幕介紹；刪除重複直走回顧。三道門仍等動畫完成後才繼續前進，獨立三關遊玩片維持原樣。
